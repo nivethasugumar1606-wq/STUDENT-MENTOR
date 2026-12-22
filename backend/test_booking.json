@@ -1,0 +1,13 @@
+{
+  "mentor_id": "mentor_001",
+  "mentor_name": "Nivetha Sugumar",
+  "mentor_email": "portalproject9@gmail.com",
+  "student_name": "Test Student",
+  "student_email": "portalproject9@gmail.com",
+  "interview_type": "Technical Interview",
+  "slot_date": "2026-09-25",
+  "slot_time": "15:00",
+  "slot_label": "Thu, 25 Sep, 3:00 PM",
+  "duration_minutes": 45,
+  "meeting_link": "https://meet.google.com/test"
+}
