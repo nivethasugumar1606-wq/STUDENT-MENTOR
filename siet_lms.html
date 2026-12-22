@@ -12531,7 +12531,7 @@ function closeModal(id) {
   // ===== DEPARTMENT MENU () =====
   function renderDeptMenu(){
     const menu = document.getElementById('deptMenu');
-    if(!menu) return;
+    if(!menu || typeof DEPARTMENTS === 'undefined') return;
     menu.innerHTML = `<div class="dept-menu-label">Choose your department</div>` +
       DEPARTMENTS.map(d => `
         <button type="button" class="dept-menu-item ${d.key === selectedDepartment.key ? 'active' : ''}" data-dept="${d.key}">

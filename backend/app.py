@@ -50,7 +50,11 @@ def serve_html():
             if os.path.exists(candidate_path):
                 with open(candidate_path, 'r', encoding='utf-8') as f:
                     content = f.read()
-                return Response(content, mimetype='text/html')
+                resp = Response(content, mimetype='text/html')
+                resp.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+                resp.headers['Pragma'] = 'no-cache'
+                resp.headers['Expires'] = '0'
+                return resp
         return f"Error: siet_lms.html not found in candidate paths: {candidate_dirs}", 404
     except Exception as e:
         return f"Error loading page: {e}", 500
