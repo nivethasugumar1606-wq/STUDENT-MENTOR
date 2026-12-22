@@ -3,6 +3,7 @@
 | Page          | Source | URL                                  |
 |---------------|--------|--------------------------------------|
 | Home          | A      | http://localhost:5000  (tab "Home")   |
+| My Courses    | A      | http://localhost:5000  (tab "My Courses") |
 | Mock Interview| A      | http://localhost:5000  (tab "Mock Interview") |
 | InternHub     | B      | http://localhost:5000  (tab "InternHub") |
 
