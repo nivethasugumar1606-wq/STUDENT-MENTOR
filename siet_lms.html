@@ -3926,28 +3926,49 @@ body {
 
 
 
-/* ===== THREE-DOT MENU (MY COURSES) ===== */
-.app-menu-wrap { position: relative; }
-.app-menu-btn {
-  background: none; border: none; cursor: pointer;
-  padding: 8px; border-radius: 6px; color: #374151;
-  display: flex; align-items: center; justify-content: center;
+/* ===== GLOBAL TOP-RIGHT THREE-DOT MENU ===== */
+.app-menu-wrap {
+  position: fixed;
+  top: 18px;
+  right: 24px;
+  z-index: 950;
 }
-.app-menu-btn:hover { background: #f3f4f6; }
+.app-menu-btn {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  cursor: pointer;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  color: #374151;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.app-menu-btn:hover { background: #f0fdf4; color: #00504a; border-color: #cbd5e1; }
 .app-menu-dropdown {
-  position: absolute; top: 44px; right: 0;
-  background: #fff; border: 1px solid #e5e7eb; border-radius: 10px;
+  position: absolute;
+  top: 46px;
+  right: 0;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-  min-width: 220px; padding: 6px; z-index: 101;
+  min-width: 190px;
+  padding: 6px;
+  z-index: 960;
 }
 .app-menu-item {
   display: flex; align-items: center; gap: 10px;
   width: 100%; padding: 10px 14px; border: none;
   background: none; border-radius: 6px; cursor: pointer;
-  font-size: 13.5px; color: #374151; text-align: left;
+  font-size: 13.5px; font-weight: 500; color: #374151; text-align: left;
   font-family: inherit;
 }
 .app-menu-item:hover { background: #f0fdf4; color: #00504a; }
+body:has(#internhub.active) .app-menu-wrap { display: none; }
 
 /* ===== MOMENTUM TRACKER ===== */
 .momentum-status {
@@ -4457,6 +4478,27 @@ body {
 
 <main class="main-content">
 
+<!-- ===== GLOBAL TOP-RIGHT 3-DOT MENU (PLANNER & RESUME) ===== -->
+<div class="app-menu-wrap" id="globalAppMenuWrap">
+  <button type="button" class="app-menu-btn" id="appMenuBtn" onclick="toggleAppMenu(event)" title="More options" aria-label="Open menu" aria-haspopup="true" aria-expanded="false">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <circle cx="12" cy="5" r="2"/>
+      <circle cx="12" cy="12" r="2"/>
+      <circle cx="12" cy="19" r="2"/>
+    </svg>
+  </button>
+  <div class="app-menu-dropdown" id="appMenuDropdown" style="display:none;" role="menu">
+    <button type="button" class="app-menu-item" role="menuitem" onclick="openStudyPlannerModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Planner</span>
+    </button>
+    <button type="button" class="app-menu-item" role="menuitem" onclick="openResumeModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>Resume</span>
+    </button>
+  </div>
+</div>
+
 <!-- ===== INTERNHUB (merged from project B; isolated in an iframe so styles/scripts never clash) ===== -->
 <div class="page view" id="internhub">
   <iframe id="internhubFrame" title="InternHub" data-src="internhub/index.html" style="width:100%;height:100%;border:0;display:block;background:#F5F8FC;"></iframe>
@@ -4562,25 +4604,6 @@ body {
     <div>
       <h1 class="page-title">My courses</h1>
       <div class="subtitle">Course overview</div>
-    </div>
-    <div class="app-menu-wrap">
-      <button class="app-menu-btn" id="appMenuBtn" onclick="toggleAppMenu(event)" title="Menu">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
-      </button>
-      <div class="app-menu-dropdown" id="appMenuDropdown" style="display:none;">
-        <button class="app-menu-item" onclick="openStudyPlannerModal()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          Study Planner
-        </button>
-        <button class="app-menu-item" onclick="openMomentumModal()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          Momentum Tracker
-        </button>
-        <button class="app-menu-item" onclick="openResumeModal()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          Resume Builder
-        </button>
-      </div>
     </div>
   </div>
   <div class="filters">
@@ -4750,21 +4773,29 @@ body {
   <!-- AI Interview Area (proctored: camera + mic, no typing) -->
   <style>
 #aiInterviewVideo {
-    position: fixed !important;
-    bottom: 24px !important;
-    right: 24px !important;
-    width: 340px !important;
-    height: 255px !important;
-    object-fit: cover !important;
-    transform: scaleX(-1) !important;
-    border-radius: 16px !important;
-    border: 3px solid rgba(0,0,0,0.2) !important;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.35) !important;
-    background: #000 !important;
-    z-index: 99999 !important;
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+    background: #000;
+    display: block;
+}
+#aiCornerVideo {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 260px;
+    height: 195px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #000;
+    border: 2px solid rgba(255,255,255,0.35);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    z-index: 9999;
+}
+#aiInterviewArea.interview-done #aiInterviewVideo,
+#aiInterviewArea.interview-done #aiCornerVideo {
+    display: none !important;
 }
     #aiInterviewArea:fullscreen{ background:#0b0f14; overflow-y:auto; padding:24px; }
     #aiInterviewArea:-webkit-full-screen{ background:#0b0f14; overflow-y:auto; padding:24px; }
@@ -5970,11 +6001,11 @@ body {
           points:["Differentiate full, incremental and differential backups","Explain how write-ahead logging enables recovery","Reason about point-in-time recovery scenarios","Compare master-replica replication for availability","Estimate RTO/RPO for a sample scenario","Review common backup/recovery interview questions"] } }
       ],
       codeTopics: [
-        { name:"SQL SELECT Challenge", why:{ reason:"Writing a real filtered SELECT query is the single most common hands-on DBMS lab and interview task.",
+        { name:"SQL SELECT Challenge", afterVideo:2, why:{ reason:"Writing a real filtered SELECT query builds directly on the SQL video you just watched.",
           points:["Practice writing a SELECT with specific columns","Filter rows using WHERE","Get comfortable with SQL syntax","Prepare for lab exam SQL questions"] } },
-        { name:"SQL Aggregate Challenge", why:{ reason:"GROUP BY with aggregate functions is a frequently tested SQL skill for both exams and data-analyst style interviews.",
+        { name:"SQL Aggregate Challenge", afterVideo:2, why:{ reason:"GROUP BY with aggregate functions builds directly on the SQL querying skills from this module.",
           points:["Practice grouping rows by a column","Apply an aggregate function like AVG()","Combine GROUP BY with aggregates correctly","Prepare for reporting-style SQL questions"] } },
-        { name:"SQL JOIN Challenge", why:{ reason:"Joining data across tables is the hands-on SQL skill most directly tested in lab exams and backend interviews.",
+        { name:"SQL JOIN Challenge", afterVideo:2, why:{ reason:"Joining data across tables applies the exact INNER JOIN and LEFT JOIN queries demonstrated in the SQL Joins video.",
           points:["Practice writing an INNER JOIN across two tables","Select specific columns from joined tables","Match rows correctly on a foreign key","Prepare for join-based lab exam questions"] } }
       ]
     },
@@ -6263,17 +6294,21 @@ body {
           why: qt.why
         });
       }
-      if(template.codeTopics && template.codeTopics[i]){
-        const ct = template.codeTopics[i];
-        const idx = items.length;
-        items.push({
-          name: ct.name,
-          type: "code",
-          status: "pending",
-          level: idx+1,
-          attempted: false,
-          attempts: [],
-          why: ct.why
+      if(template.codeTopics){
+        template.codeTopics.forEach((ct, ci) => {
+          const target = (typeof ct.afterVideo === 'number') ? ct.afterVideo : ci;
+          if(target === i){
+            const idx = items.length;
+            items.push({
+              name: ct.name,
+              type: "code",
+              status: "pending",
+              level: idx+1,
+              attempted: false,
+              attempts: [],
+              why: ct.why
+            });
+          }
         });
       }
     }
@@ -7391,7 +7426,7 @@ body {
         languages: ["java","python","cpp","c"],
         questions: [
           { id:1, points:10, checkType:"palindrome_check",
-            prompt:"Write a program that reads a string and prints whether it is a Palindrome or Not a Palindrome, by comparing it to its own reverse.",
+            prompt:"Write a program that reads a string and prints whether it is a Palindrome or Not a Palindrome, by reversing it (for example using a Stack or a loop) and comparing it to the original.",
             examples:[
               { input:"madam", result:"Palindrome" },
               { input:"hello", result:"Not a Palindrome" }
@@ -7414,13 +7449,13 @@ body {
         languages: ["java","python","cpp","c"],
         questions: [
           { id:1, points:10, checkType:"factorial_loop",
-            prompt:"Write a program that reads an integer N and prints its factorial (N!) using a loop (no recursion or built-in factorial function).",
+            prompt:"Write a program that reads an integer N and prints its factorial (N!) using recursion (or a loop, no built-in factorial function).",
             examples:[
               { input:"5", result:"Factorial = 120" },
               { input:"0", result:"Factorial = 1" }
             ] },
           { id:2, points:10, checkType:"fibonacci_loop",
-            prompt:"Write a program that reads an integer N and prints the first N numbers of the Fibonacci sequence using a loop, starting from 0 and 1.",
+            prompt:"Write a program that reads an integer N and prints the first N numbers of the Fibonacci sequence using recursion or a loop, starting from 0 and 1.",
             examples:[
               { input:"6", result:"0 1 1 2 3 5" },
               { input:"1", result:"0" }
@@ -7444,29 +7479,39 @@ body {
   const QUIZ_QUESTION_BANK = {
     "2029 Advanced Data Structures": {
       "Practice Set 2": [
-        { id:1, prompt:"What is the worst-case time complexity of Linear Search on an array of N elements?", options:["O(1)", "O(log N)", "O(N)", "O(N log N)"], correctIndex:2, explanation:"In Linear Search, the target element may be at the very end of the array or not present at all, requiring N comparisons." },
-        { id:2, prompt:"Binary Search can ONLY be performed on which type of data array?", options:["Unsorted array", "Sorted array", "Doubly linked list", "Reverse-indexed array"], correctIndex:1, explanation:"Binary Search relies on sorted order to divide the search space in half at each step." },
-        { id:3, prompt:"What is the time complexity of Binary Search on a sorted array of N elements?", options:["O(1)", "O(log N)", "O(N)", "O(N^2)"], correctIndex:1, explanation:"Binary Search divides the remaining search space by 2 on each iteration, yielding logarithmic O(log N) time." }
+        { id:1, prompt:"What is a Data Structure in computer science?", options:["Only a hardware storage chip", "A way to store and organize data in a computer so it can be used efficiently", "A type of programming language", "A compiler optimization flag"], correctIndex:1, explanation:"A data structure organizes data in memory so operations like access, insertion, and deletion can be performed efficiently." },
+        { id:2, prompt:"What is the key difference between an Abstract Data Type (ADT) and its concrete implementation?", options:["An ADT defines data and operations logically, without specifying how it is implemented in memory", "An ADT only works in Java", "An implementation cannot support operations", "They are identical terms"], correctIndex:0, explanation:"An ADT specifies the logical behavior and available operations, while a concrete data structure (like an array or linked list) provides the implementation." },
+        { id:3, prompt:"When comparing data structures for a task, what should you analyze?", options:["Only the number of characters in the variable name", "The cost (time and memory) of the operations you perform most frequently", "Only the monitor resolution", "Whether the code has comments"], correctIndex:1, explanation:"Choosing the right data structure depends on the time and space cost of the operations (read, insert, delete, search) your program needs." },
+        { id:4, prompt:"Which of the following is an example of a linear data structure?", options:["Binary Tree", "Array", "Graph", "Heap"], correctIndex:1, explanation:"An array arranges elements sequentially in linear order, unlike hierarchical trees or networked graphs." },
+        { id:5, prompt:"Why are data structures considered essential for building fast software?", options:["They make code files smaller on disk", "They organize data so common operations take fewer steps and less memory", "They automatically fix syntax errors", "They eliminate the need for loops"], correctIndex:1, explanation:"Well-chosen data structures reduce time and space complexity for searching, inserting, and updating data." }
       ],
       "Practice Set 4": [
         { id:1, prompt:"In a Binary Search Tree (BST), where are all nodes with values smaller than the root node located?", options:["In the right subtree", "In the left subtree", "At leaf nodes only", "Randomly across subtrees"], correctIndex:1, explanation:"By definition of a BST, every node in the left subtree has a value less than the root's value." },
         { id:2, prompt:"Which tree traversal order visits nodes of a Binary Search Tree in ascending sorted order?", options:["Pre-order", "In-order", "Post-order", "Level-order"], correctIndex:1, explanation:"In-order traversal visits (Left, Root, Right), which outputs a BST's keys in ascending order." },
-        { id:3, prompt:"What is the average-case time complexity for search operations in a balanced BST?", options:["O(1)", "O(log N)", "O(N)", "O(N log N)"], correctIndex:1, explanation:"A balanced BST has a height proportional to log N, so search takes O(log N) average time." }
+        { id:3, prompt:"What is the average-case time complexity for search operations in a balanced BST?", options:["O(1)", "O(log N)", "O(N)", "O(N log N)"], correctIndex:1, explanation:"A balanced BST has a height proportional to log N, so search takes O(log N) average time." },
+        { id:4, prompt:"What is the worst-case time complexity of searching in a completely skewed (unbalanced) BST of N nodes?", options:["O(1)", "O(log N)", "O(N)", "O(N log N)"], correctIndex:2, explanation:"A skewed BST behaves like a linked list of height N, so searching can inspect every node." },
+        { id:5, prompt:"In a Binary Search Tree, where are all nodes with values GREATER than the root node stored?", options:["In the left subtree", "In the right subtree", "Only at the root", "In a separate hash map"], correctIndex:1, explanation:"By the BST invariant, every key greater than a node goes into its right subtree." }
       ],
       "Practice Set 6": [
         { id:1, prompt:"Which algorithm design approach solves problems by storing solutions to overlapping subproblems?", options:["Greedy approach", "Dynamic Programming", "Divide and Conquer", "Backtracking"], correctIndex:1, explanation:"Dynamic Programming avoids redundant work by memoizing or tabulating overlapping subproblem results." },
         { id:2, prompt:"What is the primary difference between Divide and Conquer and Dynamic Programming?", options:["Divide and Conquer works on graphs only", "Dynamic Programming requires overlapping subproblems while Divide and Conquer works on independent subproblems", "Divide and Conquer uses more space", "There is no difference"], correctIndex:1, explanation:"Divide and Conquer breaks problems into non-overlapping subproblems (e.g. Merge Sort), whereas DP handles overlapping subproblems." },
-        { id:3, prompt:"What is Memoization in Dynamic Programming?", options:["Bottom-up iterative calculation", "Top-down approach that caches results of recursive function calls", "Sorting keys before searching", "Greedy choice selection"], correctIndex:1, explanation:"Memoization is top-down: it caches the return values of recursive calls to avoid duplicate computations." }
+        { id:3, prompt:"What is Memoization in Dynamic Programming?", options:["Bottom-up iterative calculation", "Top-down approach that caches results of recursive function calls", "Sorting keys before searching", "Greedy choice selection"], correctIndex:1, explanation:"Memoization is top-down: it caches the return values of recursive calls to avoid duplicate computations." },
+        { id:4, prompt:"What does 'Tabulation' mean in Dynamic Programming?", options:["Solving recursively with a cache", "Building solutions iteratively bottom-up inside a table starting from base cases", "Picking a locally best choice at each step", "Sorting input data alphabetically"], correctIndex:1, explanation:"Tabulation fills a DP table from the smallest subproblems up to the final answer without recursion." },
+        { id:5, prompt:"Which classic problem clearly demonstrates overlapping subproblems when computed with naive recursion?", options:["Printing Hello World", "Computing the N-th Fibonacci number", "Swapping two integers", "Checking if a number is even"], correctIndex:1, explanation:"Naive recursive Fibonacci repeatedly recomputes the same sub-values like fib(2) and fib(3)." }
       ],
       "Practice Set 8": [
-        { id:1, prompt:"Which data structure is typically used to implement Breadth-First Search (BFS) on a graph?", options:["Stack", "Queue", "Priority Queue", "Hash Table"], correctIndex:1, explanation:"BFS visits nodes level by level using a Queue (FIFO order)." },
-        { id:2, prompt:"Which graph traversal uses a Stack (or recursion) to explore as deep as possible before backtracking?", options:["Breadth-First Search (BFS)", "Depth-First Search (DFS)", "Dijkstra's Algorithm", "Kruskal's Algorithm"], correctIndex:1, explanation:"DFS explores down a path until a dead end or visited node, using a Stack (LIFO order)." },
-        { id:3, prompt:"Dijkstra's algorithm finds the shortest path in a weighted graph under which condition?", options:["Graph has negative edge weights", "All edge weights are non-negative", "Graph must be unweighted", "Graph must be a tree"], correctIndex:1, explanation:"Dijkstra's algorithm requires non-negative edge weights to guarantee optimal shortest paths." }
+        { id:1, prompt:"What is the main difference between vertical scaling and horizontal scaling in system design?", options:["Vertical adds more servers; horizontal upgrades one server's CPU/RAM", "Vertical upgrades one server's hardware; horizontal adds more servers to share the load", "Horizontal only works without a network", "There is no difference"], correctIndex:1, explanation:"Vertical scaling scales up a single machine's resources, while horizontal scaling scales out by adding more machines." },
+        { id:2, prompt:"What is the primary role of a Load Balancer in a scalable architecture?", options:["To compress images into PNGs", "To distribute incoming client traffic evenly across multiple backend servers", "To replace the database entirely", "To write SQL queries automatically"], correctIndex:1, explanation:"A load balancer spreads incoming requests across healthy servers to improve availability, reliability, and throughput." },
+        { id:3, prompt:"Why do large-scale systems use Caching and CDNs?", options:["To make queries slower", "To serve frequently requested data and static content faster while reducing load on origin servers", "To remove the need for backups", "To store passwords in plain text"], correctIndex:1, explanation:"Caches keep hot data in fast memory and CDNs serve static assets closer to users, lowering latency and backend load." },
+        { id:4, prompt:"What is the purpose of a Message Queue (like Kafka or RabbitMQ) in a distributed system?", options:["To style HTML buttons", "To decouple services and process tasks asynchronously without blocking callers", "To replace RAM with disk", "To assign CSS colors"], correctIndex:1, explanation:"Message queues buffer events so producers and consumers can operate independently and absorb traffic spikes." },
+        { id:5, prompt:"What does Database Sharding accomplish in large-scale system design?", options:["Deletes duplicate tables", "Splits a large dataset horizontally across multiple database servers to scale writes and storage", "Turns SQL into plain text", "Removes primary keys"], correctIndex:1, explanation:"Sharding partitions rows across separate database instances so no single machine holds all the load." }
       ],
       "Practice Set 10": [
-        { id:1, prompt:"What is the average time complexity for key lookups in a well-designed Hash Table?", options:["O(1)", "O(log N)", "O(N)", "O(N log N)"], correctIndex:0, explanation:"Hash functions compute direct array indices, yielding average O(1) constant time lookup." },
-        { id:2, prompt:"In a Max Heap, where is the largest element located?", options:["At the last leaf node", "At the root node", "In the left child of the root", "At any random leaf"], correctIndex:1, explanation:"In a Max Heap property, parent nodes are >= children, making the root the maximum element." },
-        { id:3, prompt:"What is the worst-case space complexity of storing a graph with V vertices in an Adjacency Matrix?", options:["O(V)", "O(V + E)", "O(V^2)", "O(E^2)"], correctIndex:2, explanation:"An adjacency matrix uses a V x V 2D array, taking O(V^2) space regardless of edge count." }
+        { id:1, prompt:"When preparing for coding interviews, why is learning core problem-solving patterns better than memorizing solutions?", options:["Patterns take more time with no benefit", "Core patterns transfer across many unseen interview problems", "Interviewers only ask memorized trivia", "Patterns only apply to SQL"], correctIndex:1, explanation:"Mastering underlying patterns (like two pointers, hash maps, trees, BFS/DFS, and DP) lets you solve brand-new problems during interviews." },
+        { id:2, prompt:"Which practice habit helps most with retaining coding interview techniques over time?", options:["Reading a solution once and never revisiting it", "Spaced repetition: revisiting and re-solving problems you struggled with later", "Skipping all easy and medium problems", "Coding only without testing edge cases"], correctIndex:1, explanation:"Re-attempting challenging problems after a gap reinforces understanding and builds recall under interview pressure." },
+        { id:3, prompt:"What should you do if you encounter an interview problem you cannot solve optimally right away?", options:["Stop speaking immediately", "Start with a working brute-force approach, explain your reasoning, and then look for bottlenecks to optimize", "Memorize random syntax", "Skip directly to writing code without understanding constraints"], correctIndex:1, explanation:"Working from a clear brute-force solution toward an optimal one demonstrates structured thinking and strong communication." },
+        { id:4, prompt:"What should you clarify with the interviewer BEFORE writing code for an interview problem?", options:["Their favorite color", "Input constraints, edge cases, and expected output format", "The brand of their keyboard", "Only the variable names"], correctIndex:1, explanation:"Clarifying constraints and edge cases prevents wrong assumptions and helps you pick the right complexity." },
+        { id:5, prompt:"After writing a solution in a coding interview, what is the best final step?", options:["Close the editor immediately", "Dry-run your code on a sample and an edge case, and state time and space complexity", "Delete the code and start over", "Ask the interviewer to write the tests"], correctIndex:1, explanation:"Tracing examples catches bugs early and stating Big-O confirms your analysis." }
       ]
     },
 
@@ -7474,47 +7519,65 @@ body {
       "DBMS Fundamentals Quiz": [
         { id:1, prompt:"What is a major advantage of a DBMS over a traditional file processing system?", options:["Increases data redundancy", "Eliminates/reduces data redundancy and inconsistency", "Eliminates all passwords", "Stores data in unorganized text files"], correctIndex:1, explanation:"DBMS centralizes data management to minimize duplicate copies and inconsistency." },
         { id:2, prompt:"Which level of ANSI-SPARC 3-schema architecture describes HOW data is physically stored on disk?", options:["External level", "Conceptual level", "Internal / Physical level", "User view level"], correctIndex:2, explanation:"The internal/physical level details disk allocation, data structures, and access paths." },
-        { id:3, prompt:"What does Physical Data Independence mean?", options:["Ability to change physical storage structures without changing logical/conceptual schema", "Ability to run DB without hardware", "Ability to query DB without SQL", "Ability to delete files freely"], correctIndex:0, explanation:"Physical data independence isolates schema definition from underlying storage modifications." }
+        { id:3, prompt:"What does Physical Data Independence mean?", options:["Ability to change physical storage structures without changing logical/conceptual schema", "Ability to run DB without hardware", "Ability to query DB without SQL", "Ability to delete files freely"], correctIndex:0, explanation:"Physical data independence isolates schema definition from underlying storage modifications." },
+        { id:4, prompt:"Which problem happens in flat file systems when the same student address is stored in multiple files and updated in only one?", options:["Data Consistency", "Data Inconsistency", "Data Independence", "Data Normalization"], correctIndex:1, explanation:"Duplicate uncoordinated copies in file systems lead to conflicting, inconsistent values across files." },
+        { id:5, prompt:"Which of the following is an example of a relational DBMS?", options:["MySQL", "Notepad", "Paint", "WinRAR"], correctIndex:0, explanation:"MySQL is a popular relational database management system (along with PostgreSQL and Oracle)." }
       ],
       "ER Diagram Practice Set": [
         { id:1, prompt:"In an Entity-Relationship (ER) diagram, what geometric shape represents an Entity Set?", options:["Ellipse", "Rectangle", "Diamond", "Double Ellipse"], correctIndex:1, explanation:"Rectangles represent entity sets, ellipses represent attributes, and diamonds represent relationships." },
         { id:2, prompt:"What type of attribute is represented by a double ellipse in an ER diagram?", options:["Key attribute", "Multivalued attribute", "Derived attribute", "Composite attribute"], correctIndex:1, explanation:"Double ellipses represent attributes that can hold multiple values (e.g. phone numbers)." },
-        { id:3, prompt:"What is a Primary Key?", options:["Any attribute in a relation", "A candidate key chosen to uniquely identify each tuple in a table", "A key from another table", "An attribute with null values"], correctIndex:1, explanation:"Primary key is a chosen minimal superkey that uniquely identifies tuples and cannot be null." }
+        { id:3, prompt:"What is a Primary Key?", options:["Any attribute in a relation", "A candidate key chosen to uniquely identify each tuple in a table", "A key from another table", "An attribute with null values"], correctIndex:1, explanation:"Primary key is a chosen minimal superkey that uniquely identifies tuples and cannot be null." },
+        { id:4, prompt:"In an ER diagram, which shape represents a Relationship between entities?", options:["Rectangle", "Diamond", "Triangle", "Double Circle"], correctIndex:1, explanation:"Rectangles denote entities, ellipses denote attributes, and diamonds denote relationships." },
+        { id:5, prompt:"What does a 'many-to-many' (M:N) cardinality between Students and Courses mean?", options:["One student takes only one course", "Each student can enroll in many courses, and each course can have many students", "No student can enroll in any course", "Every course has exactly one student"], correctIndex:1, explanation:"M:N cardinality allows multiple associations in both directions, typically mapped to a junction table." }
       ],
       "SQL Query Practice Set": [
-        { id:1, prompt:"Which SQL JOIN returns only matching rows that exist in BOTH joined tables?", options:["LEFT JOIN", "RIGHT JOIN", "INNER JOIN", "FULL OUTER JOIN"], correctIndex:2, explanation:"INNER JOIN filters output to records with matching join keys in both left and right tables." },
-        { id:2, prompt:"What result is returned by a LEFT OUTER JOIN?", options:["Only rows from the right table", "All rows from the left table, plus matching rows from the right table", "Only non-matching rows", "Cartesian product of both tables"], correctIndex:1, explanation:"LEFT JOIN preserves all rows from the left table, padding NULL for unmatched right table columns." },
-        { id:3, prompt:"Which SQL clause filters groups AFTER aggregate functions (SUM, COUNT, AVG) have been applied?", options:["WHERE", "HAVING", "GROUP BY", "ORDER BY"], correctIndex:1, explanation:"WHERE filters individual rows before grouping; HAVING filters aggregated group results." }
+        { id:1, prompt:"Which SQL JOIN returns only matching rows that exist in BOTH joined tables?", options:["LEFT JOIN", "RIGHT JOIN", "INNER JOIN", "CROSS JOIN"], correctIndex:2, explanation:"INNER JOIN keeps only rows whose join key matches in both the left and right tables." },
+        { id:2, prompt:"What result is returned by a LEFT JOIN?", options:["Only rows from the right table", "All rows from the left table, plus matching rows from the right table (NULL when unmatched)", "Only non-matching rows", "No rows if one table is empty"], correctIndex:1, explanation:"LEFT JOIN keeps every row from the left table and fills unmatched right-table columns with NULL." },
+        { id:3, prompt:"What result is returned by a RIGHT JOIN?", options:["All rows from the right table, plus matching rows from the left table (NULL when unmatched)", "Only rows from the left table", "Only duplicate rows", "Only rows matching in both tables"], correctIndex:0, explanation:"RIGHT JOIN preserves every row from the right table and fills unmatched left-table columns with NULL." },
+        { id:4, prompt:"In a SQL JOIN query, which keyword specifies the column condition that links the two tables?", options:["GROUP", "ON", "LIMIT", "SORT"], correctIndex:1, explanation:"The `ON` clause defines how rows from the joined tables match (e.g. `ON e.dept_id = d.id`)." },
+        { id:5, prompt:"Which SQL JOIN returns every row from both tables, filling NULL where there is no match on either side?", options:["INNER JOIN", "FULL OUTER JOIN", "SELF JOIN", "NATURAL INNER JOIN"], correctIndex:1, explanation:"FULL OUTER JOIN combines LEFT JOIN and RIGHT JOIN, preserving unmatched rows from both sides." }
       ],
       "Normalization Practice Set": [
         { id:1, prompt:"A table is in First Normal Form (1NF) if and only if all column values are:", options:["Fully dependent on primary key", "Atomic (indivisible single values)", "Free of foreign keys", "Sorted alphabetically"], correctIndex:1, explanation:"1NF prohibits multi-valued attributes or repeating groups; every cell must be atomic." },
         { id:2, prompt:"To achieve Second Normal Form (2NF), a relation must be in 1NF and have NO:", options:["Transitive dependencies", "Partial dependencies of non-key attributes on composite primary keys", "Primary keys", "Foreign keys"], correctIndex:1, explanation:"2NF removes partial functional dependencies where a non-prime attribute depends on part of a key." },
-        { id:3, prompt:"Third Normal Form (3NF) eliminates which type of functional dependency?", options:["Partial dependency", "Transitive dependency", "Atomic dependency", "Key dependency"], correctIndex:1, explanation:"3NF requires that non-key attributes do not depend transitively on the primary key (X -> Y -> Z)." }
+        { id:3, prompt:"Third Normal Form (3NF) eliminates which type of functional dependency?", options:["Partial dependency", "Transitive dependency", "Atomic dependency", "Key dependency"], correctIndex:1, explanation:"3NF requires that non-key attributes do not depend transitively on the primary key (X -> Y -> Z)." },
+        { id:4, prompt:"Which anomaly occurs when deleting the last student in a course also accidentally removes the course details?", options:["Insertion anomaly", "Deletion anomaly", "Update anomaly", "Index anomaly"], correctIndex:1, explanation:"Deletion anomalies happen in unnormalized tables when removing one fact unintentionally erases another." },
+        { id:5, prompt:"When a table has `A -> B` and `B -> C` (where B is a non-key attribute), which normal form is violated?", options:["1NF", "3NF", "Only 4NF", "None"], correctIndex:1, explanation:"A transitive dependency from key A to non-key C through non-key B violates Third Normal Form (3NF)." }
       ],
       "Transactions & Indexing Practice Set": [
-        { id:1, prompt:"In ACID properties of database transactions, what does 'Atomicity' guarantee?", options:["Transactions run concurrently", "All operations in a transaction complete successfully or none take effect (All or Nothing)", "Data is permanent after crash", "Data is encrypted"], correctIndex:1, explanation:"Atomicity ensures that a transaction is treated as a single indivisible unit of work." },
-        { id:2, prompt:"What concurrency anomaly occurs when a transaction reads uncommitted changes made by another transaction?", options:["Lost Update", "Dirty Read", "Non-repeatable Read", "Phantom Read"], correctIndex:1, explanation:"Dirty Read happens when transaction T1 reads data modified by T2 before T2 commits or rolls back." },
-        { id:3, prompt:"Which index data structure is widely used in database disk storage to keep depth balanced and search fast?", options:["Binary Search Tree", "B+ Tree", "Linked List", "Stack"], correctIndex:1, explanation:"B+ Trees minimize disk I/O operations by storing all data records in leaves and keeping high fan-out." }
+        { id:1, prompt:"In ACID properties of database transactions, what does 'Atomicity' guarantee?", options:["Transactions run concurrently", "All operations in a transaction complete successfully or none take effect (All or Nothing)", "Data is permanent after crash", "Data is encrypted"], correctIndex:1, explanation:"Atomicity ensures a transaction is treated as a single indivisible unit of work — if any step fails, the whole transaction rolls back." },
+        { id:2, prompt:"What does 'Isolation' prevent when multiple transactions run at the same time?", options:["Using primary keys", "Concurrent transactions from interfering with each other (such as dirty reads of uncommitted data)", "Writing data to disk", "Backing up tables"], correctIndex:1, explanation:"Isolation keeps concurrent transactions separated so intermediate uncommitted changes are not exposed incorrectly." },
+        { id:3, prompt:"What does 'Durability' guarantee once a database transaction is committed?", options:["The transaction can never be read again", "The committed changes survive system crashes or power failures", "Only one user can access the database", "The table schema is locked forever"], correctIndex:1, explanation:"Durability ensures committed data is persisted safely so it is not lost even if the server crashes immediately after." },
+        { id:4, prompt:"What does the 'C' (Consistency) property in ACID guarantee?", options:["Every transaction runs in 1ms", "A transaction brings the database from one valid state to another valid state, obeying all constraints", "Tables can never be updated", "Backups are deleted after commit"], correctIndex:1, explanation:"Consistency ensures integrity constraints, keys, and rules remain valid before and after every transaction." },
+        { id:5, prompt:"If a bank transfer deducts money from Account A but crashes before crediting Account B, what should happen?", options:["Only the deduction stays saved", "The entire transaction rolls back so Account A is restored", "Both accounts are deleted", "The database ignores the error"], correctIndex:1, explanation:"Atomicity guarantees all-or-nothing execution, rolling back partial changes on failure." }
       ],
       "Relational Algebra Practice Set": [
         { id:1, prompt:"Which relational algebra operator selects specific COLUMNS from a table?", options:["Selection ()", "Projection ()", "Union ()", "Cartesian Product ()"], correctIndex:1, explanation:"Projection () picks out a subset of attributes/columns, discarding the rest." },
         { id:2, prompt:"Which relational algebra operator filters ROWS based on a condition?", options:["Projection ()", "Selection ()", "Rename ()", "Division ()"], correctIndex:1, explanation:"Selection () filters tuples/rows that satisfy a given predicate." },
-        { id:3, prompt:"For the Union operator (R  S) to be valid in relational algebra, R and S must be:", options:["The same size in bytes", "Union-compatible (same number of attributes with matching domains)", "Sorted identically", "From the same physical disk"], correctIndex:1, explanation:"Union-compatibility requires both relations to have the same degree (attribute count) and matching domains." }
+        { id:3, prompt:"For the Union operator (R  S) to be valid in relational algebra, R and S must be:", options:["The same size in bytes", "Union-compatible (same number of attributes with matching domains)", "Sorted identically", "From the same physical disk"], correctIndex:1, explanation:"Union-compatibility requires both relations to have the same degree (attribute count) and matching domains." },
+        { id:4, prompt:"Which relational algebra symbol represents the Selection operation that filters rows?", options:["Pi (π)", "Sigma (σ)", "Rho (ρ)", "Gamma (γ)"], correctIndex:1, explanation:"Sigma (σ) selects rows satisfying a predicate, while Pi (π) projects columns." },
+        { id:5, prompt:"Which relational algebra operation combines every row of table R with every row of table S?", options:["Projection", "Cartesian Product (×)", "Difference (−)", "Rename (ρ)"], correctIndex:1, explanation:"Cartesian Product pairs every tuple of R with every tuple of S, producing |R| × |S| tuples." }
       ],
       "NoSQL Concepts Practice Set": [
-        { id:1, prompt:"According to the CAP theorem, a distributed database can guarantee at most how many of Consistency, Availability, and Partition tolerance at the same time?", options:["One", "Two", "All three, always", "None"], correctIndex:1, explanation:"CAP theorem states a distributed system can only fully guarantee two of the three properties during a network partition." },
-        { id:2, prompt:"Which of these is a document-oriented NoSQL database?", options:["MySQL", "MongoDB", "Oracle", "PostgreSQL"], correctIndex:1, explanation:"MongoDB stores data as flexible JSON-like documents, making it a document-oriented NoSQL database." },
-        { id:3, prompt:"NoSQL databases are generally preferred over relational databases when you need:", options:["Strict multi-table joins and transactions", "Fixed rigid schema for all records", "Easy horizontal scaling across many servers", "Guaranteed strong consistency at all times"], correctIndex:2, explanation:"NoSQL systems are designed to scale horizontally across commodity servers, which is harder to achieve with traditional relational databases." }
+        { id:1, prompt:"According to the CAP theorem, during a network partition a distributed database must choose between which two properties?", options:["Speed and Encryption", "Consistency and Availability", "SQL and NoSQL", "Compression and Backups"], correctIndex:1, explanation:"Because network partitions (P) happen in distributed systems, a system must trade off between strong Consistency (CP) and high Availability (AP)." },
+        { id:2, prompt:"What does a CP (Consistency + Partition Tolerance) system do when a network partition splits its nodes?", options:["Returns stale data from any node", "Refuses or blocks some requests rather than returning inconsistent data", "Deletes all data", "Switches to a single-user file"], correctIndex:1, explanation:"A CP system prioritizes consistency, so it rejects/blocks writes or reads that might serve out-of-date data during a partition." },
+        { id:3, prompt:"What does an AP (Availability + Partition Tolerance) system prioritize during a network partition?", options:["Shutting down the entire cluster", "Keeping nodes responding to requests even if data may be temporarily stale (eventual consistency)", "Guaranteeing every read is instantly synchronized globally", "Disabling horizontal scaling"], correctIndex:1, explanation:"An AP system stays available and accepts requests across partitions, syncing differences afterward (eventual consistency)." },
+        { id:4, prompt:"In a distributed database, what is a 'network partition' (P)?", options:["Adding a CSS border", "A communication failure where nodes are split and cannot talk to each other", "Sorting rows alphabetically", "Creating a foreign key"], correctIndex:1, explanation:"A network partition occurs when dropped/broken links prevent nodes in the cluster from communicating." },
+        { id:5, prompt:"Which consistency model allows nodes to temporarily return older data before synchronizing all replicas?", options:["Strict linearizability", "Eventual consistency", "Two-phase locking", "Referential integrity"], correctIndex:1, explanation:"AP systems typically offer eventual consistency: updates propagate asynchronously until all replicas converge." }
       ],
       "Database Security Practice Set": [
-        { id:1, prompt:"What is the main difference between authentication and authorization in a database?", options:["They mean exactly the same thing", "Authentication verifies who you are; authorization determines what you're allowed to do", "Authorization happens before authentication", "Authentication only applies to admins"], correctIndex:1, explanation:"Authentication confirms identity (login), while authorization controls what actions that identity is permitted to perform." },
-        { id:2, prompt:"Which SQL statement is used to remove a previously granted privilege from a user?", options:["DENY", "REVOKE", "DROP", "DELETE"], correctIndex:1, explanation:"REVOKE removes privileges that were previously given to a user or role via GRANT." },
-        { id:3, prompt:"Why are parameterized queries (prepared statements) recommended over string-concatenated SQL?", options:["They run faster in all cases", "They prevent SQL injection by treating input as data, not executable code", "They remove the need for a WHERE clause", "They automatically encrypt the database"], correctIndex:1, explanation:"Parameterized queries separate SQL code from user input, preventing malicious input from being interpreted as part of the query." }
+        { id:1, prompt:"What is a SQL Injection attack?", options:["A hardware failure inside the database server", "Injecting malicious SQL code through untrusted user input to manipulate a database query", "Adding extra indexes to speed up queries", "Backing up tables to the cloud"], correctIndex:1, explanation:"SQL injection occurs when user input is concatenated directly into SQL, letting an attacker alter the query's logic." },
+        { id:2, prompt:"Why can entering `' OR '1'='1` into an unprotected login query bypass authentication?", options:["It encrypts the password column", "It makes the WHERE condition always evaluate to true, returning user rows without a valid password", "It restarts the database service", "It deletes the users table safely"], correctIndex:1, explanation:"Because `'1'='1'` is always true, the injected condition bypasses password checking in a string-concatenated SQL statement." },
+        { id:3, prompt:"What is the most effective way to prevent SQL injection in application code?", options:["Hiding the SQL table names", "Using parameterized queries (prepared statements) so input is treated as data, not SQL code", "Disabling all user input forms", "Running queries as database admin"], correctIndex:1, explanation:"Parameterized queries strictly separate SQL syntax from user-supplied values, neutralizing injection payloads." },
+        { id:4, prompt:"Why is stripping spaces alone NOT a reliable defense against SQL injection?", options:["Attackers can still craft valid SQL syntax without spaces using comments or operators", "Spaces are illegal in SQL", "SQL only works with emojis", "Databases ignore spaces inside passwords"], correctIndex:0, explanation:"Simple string filtering is brittle and easily bypassed; parameterized queries solve the root cause." },
+        { id:5, prompt:"In SQL injection defense, what do placeholders like `?` or `$1` represent?", options:["Table names to drop", "Bound data parameters kept strictly separate from executable SQL commands", "Comment markers", "Encrypted passwords"], correctIndex:1, explanation:"Placeholders tell the database driver to bind input strictly as literal data values." }
       ],
       "Backup & Recovery Practice Set": [
-        { id:1, prompt:"What is the key difference between a full backup and an incremental backup?", options:["A full backup copies everything; an incremental backup copies only changes since the last backup", "Incremental backups are always larger than full backups", "Full backups can only be taken once a year", "There is no difference"], correctIndex:0, explanation:"A full backup captures the entire database, while incremental backups save storage by capturing only what changed since the last backup." },
-        { id:2, prompt:"What is the primary purpose of the transaction log (write-ahead log) in database recovery?", options:["To store user passwords securely", "To record changes before they're applied, enabling recovery after a crash", "To speed up SELECT queries", "To compress the database file"], correctIndex:1, explanation:"Write-ahead logging records every change before it's committed, so the database can replay or undo operations after a failure." },
-        { id:3, prompt:"In replication, what is the role of a 'replica' (slave/secondary) node?", options:["It handles all write operations exclusively", "It maintains a copy of data from the master to support reads and failover", "It stores only backup files, never live data", "It replaces the master automatically every night"], correctIndex:1, explanation:"A replica keeps a synchronized copy of the master's data, useful for read scaling and as a failover target if the master goes down." }
+        { id:1, prompt:"What is the key difference between a full backup and an incremental backup?", options:["A full backup copies everything; an incremental backup copies only changes since the last backup of any type", "Incremental backups are always larger than full backups", "Full backups can only be taken once a year", "There is no difference"], correctIndex:0, explanation:"A full backup captures all data, while each incremental backup captures only what changed since the previous backup." },
+        { id:2, prompt:"What does a differential backup copy?", options:["Only changes since the last incremental backup", "All changes made since the last FULL backup", "Only deleted files", "Nothing if a full backup exists"], correctIndex:1, explanation:"A differential backup grows until the next full backup because it always includes everything changed since the last full backup." },
+        { id:3, prompt:"To restore data from a full backup followed by daily incremental backups (Mon, Tue, Wed), which backups are required?", options:["Only Wednesday's incremental backup", "The full backup PLUS Monday, Tuesday, and Wednesday incremental backups in order", "Only the full backup and Wednesday's backup", "No backups are needed"], correctIndex:1, explanation:"Incremental restores require the last full backup and every subsequent incremental backup in sequence." },
+        { id:4, prompt:"Compared to restoring from incremental backups, why is restoring from a differential backup usually faster?", options:["It only needs the last full backup plus the single latest differential backup", "It needs zero backups", "It deletes the database first", "It ignores file permissions"], correctIndex:0, explanation:"A differential restore needs just two pieces: the last full backup and the most recent differential backup." },
+        { id:5, prompt:"Which backup type takes the MOST time and storage space to run each time it executes?", options:["Incremental backup", "Differential backup", "Full backup", "No backup"], correctIndex:2, explanation:"A full backup copies the entire dataset every time, taking the most time and storage." }
       ]
     },
 
@@ -7522,95 +7585,131 @@ body {
       "Java Basics Quiz": [
         { id:1, prompt:"Which of the following is NOT a primitive data type in Java?", options:["int", "double", "String", "boolean"], correctIndex:2, explanation:"`String` is a reference object class in Java, while `int`, `double`, and `boolean` are primitive types." },
         { id:2, prompt:"What is the size of an `int` data type in Java?", options:["8 bits", "16 bits", "32 bits (4 bytes)", "64 bits"], correctIndex:2, explanation:"In Java, `int` is a 32-bit signed two's complement integer." },
-        { id:3, prompt:"What is the default value of an uninitialized instance variable of type `boolean` in Java?", options:["true", "false", "null", "0"], correctIndex:1, explanation:"Default value for primitive `boolean` instance variables in Java is `false`." }
+        { id:3, prompt:"What is the default value of an uninitialized instance variable of type `boolean` in Java?", options:["true", "false", "null", "0"], correctIndex:1, explanation:"Default value for primitive `boolean` instance variables in Java is `false`." },
+        { id:4, prompt:"Which primitive data type stores a single 16-bit Unicode character in Java?", options:["String", "char", "byte", "boolean"], correctIndex:1, explanation:"`char` stores a single Unicode character enclosed in single quotes, e.g. `'A'`." },
+        { id:5, prompt:"Which primitive data type is best suited for storing decimal values like `3.14159` with double precision?", options:["int", "double", "boolean", "short"], correctIndex:1, explanation:"`double` is a 64-bit IEEE 754 floating-point type for high-precision decimals." }
       ],
       "Loops & Conditionals Practice Set": [
-        { id:1, prompt:"Which loop structure in Java guarantees that its code body will execute AT LEAST ONCE?", options:["for loop", "while loop", "do-while loop", "enhanced for loop"], correctIndex:2, explanation:"A `do-while` loop checks its condition at the end of the loop, ensuring at least one execution." },
-        { id:2, prompt:"What does the `break` statement do when executed inside a loop?", options:["Restarts the loop from index 0", "Exits the innermost enclosing loop immediately", "Terminates the JVM process", "Skips to the next iteration"], correctIndex:1, explanation:"`break` terminates execution of the enclosing loop/switch and transfers control after it." },
-        { id:3, prompt:"Which data type CANNOT be evaluated in a Java `switch` statement?", options:["int", "char", "String", "double"], correctIndex:3, explanation:"Floating-point types (`double`, `float`) are not permitted in `switch` expressions due to precision issues." }
+        { id:1, prompt:"In a Java `if / else if / else` chain, how many branches execute for a single evaluation?", options:["All branches that are true", "At most ONE matching branch (the first condition that evaluates to true, or else)", "Always the else branch", "None of them"], correctIndex:1, explanation:"Java evaluates conditions top to bottom and executes only the first matching branch, skipping the rest of the chain." },
+        { id:2, prompt:"What type of expression must be placed inside the parentheses of a Java `if (...)` statement?", options:["An int value only", "A boolean expression (evaluating to true or false)", "A String name", "A class definition"], correctIndex:1, explanation:"Unlike C/C++, Java strictly requires `if (...)` conditions to evaluate to a `boolean` (`true` or `false`)." },
+        { id:3, prompt:"When are curly braces `{ }` required after an `if` or `else` statement in Java?", options:["Never required", "Whenever the branch contains more than one statement", "Only when using integers", "Only inside main()"], correctIndex:1, explanation:"Without curly braces, only the single next statement belongs to the `if`/`else`; braces group multiple statements into one block." },
+        { id:4, prompt:"Which comparison operator checks whether two primitive values are EQUAL in Java?", options:["=", "==", "!=", "equals"], correctIndex:1, explanation:"`==` compares primitive values for equality; single `=` is the assignment operator." },
+        { id:5, prompt:"What does the `else` block run when paired with an `if / else if` chain?", options:["It runs before the `if` condition", "It runs only if none of the preceding `if` or `else if` conditions were true", "It runs every time", "It causes a compile error"], correctIndex:1, explanation:"`else` is the fallback branch executed when every earlier condition evaluates to false." }
       ],
       "Arrays & Collections Practice Set": [
-        { id:1, prompt:"What is a major advantage of Java `ArrayList` over a standard Java array?", options:["ArrayList holds primitives natively", "ArrayList is dynamically resizable", "ArrayList consumes less memory", "ArrayList is immutable"], correctIndex:1, explanation:"Standard arrays have fixed length once allocated; `ArrayList` resizes dynamically." },
-        { id:2, prompt:"Which Java Collection interface stores unique elements without duplicates?", options:["List", "Set", "Queue", "Map"], correctIndex:1, explanation:"`Set` (e.g. `HashSet`, `TreeSet`) models a mathematical set containing no duplicate elements." },
-        { id:3, prompt:"In Java `HashMap`, how are values stored and retrieved?", options:["By index number", "Using Key-Value pairs", "By insertion order only", "In sorted binary order"], correctIndex:1, explanation:"`HashMap` maps unique keys to values for fast O(1) hash-based access." }
+        { id:1, prompt:"What is a major advantage of Java `ArrayList` over a standard Java array?", options:["ArrayList holds primitives natively", "ArrayList is dynamically resizable as you add or remove elements", "ArrayList has a fixed length forever", "ArrayList cannot be printed"], correctIndex:1, explanation:"Standard arrays have a fixed size once created; `ArrayList` grows and shrinks automatically as items are added or removed." },
+        { id:2, prompt:"Which `ArrayList` method adds a new element to the list?", options:["push()", "add()", "insertRow()", "appendItem()"], correctIndex:1, explanation:"`list.add(value)` appends an element to the end of an `ArrayList`." },
+        { id:3, prompt:"Which `ArrayList` method removes an element from the list?", options:["delete()", "remove()", "drop()", "erase()"], correctIndex:1, explanation:"`list.remove(indexOrValue)` deletes an element by index or matching value from an `ArrayList`." },
+        { id:4, prompt:"Which `ArrayList` method returns the number of elements currently stored in it?", options:["length", "size()", "count()", "capacity()"], correctIndex:1, explanation:"Arrays use `.length`, whereas `ArrayList` uses the `.size()` method." },
+        { id:5, prompt:"Which `ArrayList` method retrieves the element at a given index `i`?", options:["list[i]", "list.get(i)", "list.fetch(i)", "list.at(i)"], correctIndex:1, explanation:"`ArrayList` uses `list.get(i)` instead of square-bracket indexing." }
       ],
       "OOP Concepts Practice Set": [
         { id:1, prompt:"Which OOP concept wraps data (variables) and code (methods) into a single unit while restricting direct outside access?", options:["Abstraction", "Encapsulation", "Inheritance", "Polymorphism"], correctIndex:1, explanation:"Encapsulation hides internal object state using private fields and public getters/setters." },
         { id:2, prompt:"Which Java keyword is used by a class to inherit from a parent superclass?", options:["implements", "extends", "inherits", "super"], correctIndex:1, explanation:"`extends` is used for class inheritance; `implements` is used for interfaces." },
-        { id:3, prompt:"Method Overriding in Java is an example of which type of polymorphism?", options:["Compile-time (Static) Polymorphism", "Runtime (Dynamic) Polymorphism", "Ad-hoc Polymorphism", "Operator Overloading"], correctIndex:1, explanation:"Method overriding resolves method calls at runtime based on the actual object instance." }
+        { id:3, prompt:"Method Overriding in Java is an example of which type of polymorphism?", options:["Compile-time (Static) Polymorphism", "Runtime (Dynamic) Polymorphism", "Ad-hoc Polymorphism", "Operator Overloading"], correctIndex:1, explanation:"Method overriding resolves method calls at runtime based on the actual object instance." },
+        { id:4, prompt:"Which OOP pillar hides complex internal details and exposes only the essential behavior of an object?", options:["Abstraction", "Looping", "Compilation", "Casting"], correctIndex:0, explanation:"Abstraction focuses on *what* an object does rather than *how* it implements it internally." },
+        { id:5, prompt:"Which Java keyword is used by a class to implement an interface?", options:["extends", "implements", "inherits", "uses"], correctIndex:1, explanation:"Classes use `extends` for parent classes and `implements` for interfaces." }
       ],
       "Exception Handling Practice Set": [
         { id:1, prompt:"Which block in Java exception handling ALWAYS executes regardless of whether an exception is thrown?", options:["try", "catch", "finally", "throws"], correctIndex:2, explanation:"The `finally` block always executes after try/catch, making it ideal for resource cleanup." },
         { id:2, prompt:"Which of the following exception classes is an UNCHECKED (Runtime) exception in Java?", options:["IOException", "SQLException", "NullPointerException", "ClassNotFoundException"], correctIndex:2, explanation:"`NullPointerException` extends `RuntimeException`, making it an unchecked exception." },
-        { id:3, prompt:"Which keyword is used in a method header to declare exceptions that the method might propagate?", options:["throw", "throws", "try", "catch"], correctIndex:1, explanation:"`throws` declares potential checked exceptions in method signatures." }
+        { id:3, prompt:"Which keyword is used in a method header to declare exceptions that the method might propagate?", options:["throw", "throws", "try", "catch"], correctIndex:1, explanation:"`throws` declares potential checked exceptions in method signatures." },
+        { id:4, prompt:"Which keyword is used inside a method body to explicitly throw an exception object?", options:["throws", "throw", "catch", "try"], correctIndex:1, explanation:"`throw` raises a specific exception instance inside code, while `throws` declares it in the signature." },
+        { id:5, prompt:"In Java, which superclass sits at the top of both `Exception` and `Error`?", options:["RuntimeException", "Throwable", "ObjectException", "IOError"], correctIndex:1, explanation:"`Throwable` is the parent class of all errors and exceptions that can be thrown in Java." }
       ],
       "Generics Practice Set": [
-        { id:1, prompt:"What is the main benefit of using Java Generics in a class or method?", options:["Faster runtime execution", "Compile-time type safety, catching type errors before running", "Automatic memory management", "Smaller compiled file size"], correctIndex:1, explanation:"Generics let the compiler catch type mismatches at compile time instead of failing with a ClassCastException at runtime." },
-        { id:2, prompt:"In `List<? extends Number> list`, what does the wildcard `? extends Number` mean?", options:["The list can hold any type at all", "The list holds Number or one of its subclasses, and is read-only for adding", "The list must hold exactly Number, no subclasses", "This is invalid Java syntax"], correctIndex:1, explanation:"An upper-bounded wildcard restricts the list to Number or its subtypes, and prevents adding elements (except null) since the exact subtype is unknown." },
-        { id:3, prompt:"What happens to generic type information at runtime in Java, a concept known as type erasure?", options:["It is preserved fully for reflection", "It is mostly removed, so `List<String>` and `List<Integer>` share the same runtime class", "It causes a compilation error", "It gets converted into an interface"], correctIndex:1, explanation:"Java implements generics via type erasure  generic type parameters are removed at runtime, so both compile down to the same raw `List` class." }
+        { id:1, prompt:"What kind of interface can a Java Lambda expression implement?", options:["Any class with constructors", "A functional interface (an interface with exactly one abstract method)", "Only abstract classes", "An interface with at least five abstract methods"], correctIndex:1, explanation:"Lambda expressions target functional interfaces — interfaces containing a single abstract method (SAM)." },
+        { id:2, prompt:"Which operator separates parameters from the body in a Java Lambda expression?", options:["=>", "->", "::", "=="], correctIndex:1, explanation:"Java uses the arrow token `->` in lambda expressions, e.g. `(a, b) -> a + b`." },
+        { id:3, prompt:"What is the main benefit of using a Lambda expression in Java?", options:["It replaces verbose anonymous inner classes with concise, readable code", "It removes the JVM", "It prevents all runtime exceptions automatically", "It forces every variable to be static"], correctIndex:0, explanation:"Lambdas eliminate boilerplate anonymous inner class syntax when implementing single-method functional interfaces." },
+        { id:4, prompt:"Which annotation marks an interface to guarantee it has exactly one abstract method for lambdas?", options:["@Override", "@FunctionalInterface", "@Deprecated", "@SuppressWarnings"], correctIndex:1, explanation:"`@FunctionalInterface` instructs the compiler to enforce the single-abstract-method rule." },
+        { id:5, prompt:"Which of these is a valid Java lambda expression that adds two integers?", options:["(a, b) => a + b", "(a, b) -> a + b", "lambda(a, b): a + b", "a + b -> (a, b)"], correctIndex:1, explanation:"Java lambdas use parentheses for parameters, the arrow `->`, and the expression/block body." }
       ],
       "Streams Practice Set": [
-        { id:1, prompt:"Which Stream method is used to transform each element of a stream into another form?", options:["filter()", "map()", "reduce()", "sorted()"], correctIndex:1, explanation:"`map()` applies a function to each element and returns a stream of the transformed results." },
-        { id:2, prompt:"Which Stream method is used to keep only elements matching a given condition?", options:["map()", "collect()", "filter()", "forEach()"], correctIndex:2, explanation:"`filter()` takes a Predicate and returns a stream containing only elements that satisfy it." },
-        { id:3, prompt:"What is the main purpose of Java's `Optional<T>` class?", options:["To make a variable final", "To represent a value that may or may not be present, avoiding NullPointerException", "To store multiple values of type T", "To convert between primitive types"], correctIndex:1, explanation:"`Optional<T>` is a container that may or may not hold a value, encouraging explicit null-handling instead of raw null checks." }
+        { id:1, prompt:"Which Stream method transforms each element of a stream into another value?", options:["filter()", "map()", "count()", "sorted()"], correctIndex:1, explanation:"`map()` applies a function to every element and outputs a stream of transformed elements." },
+        { id:2, prompt:"Which Stream method keeps only elements that match a given condition?", options:["map()", "collect()", "filter()", "forEach()"], correctIndex:2, explanation:"`filter()` applies a boolean Predicate and keeps only the elements returning true." },
+        { id:3, prompt:"Which Stream method combines all elements of a stream into a single result (such as a sum)?", options:["map()", "filter()", "reduce()", "skip()"], correctIndex:2, explanation:"`reduce()` repeatedly applies a combining operation to accumulate stream elements into one final value." },
+        { id:4, prompt:"Which operation turns a Java `Stream` back into a `List`?", options:["collect(Collectors.toList()) or toList()", "filter()", "map()", "peek()"], correctIndex:0, explanation:"`collect()` (or `.toList()` in modern Java) is a terminal operation that gathers stream elements into a collection." },
+        { id:5, prompt:"Do Stream operations like `map()` and `filter()` modify the original collection in place?", options:["Yes, they delete items from it", "No, streams produce a new pipeline/result without mutating the source", "Only for HashSet", "Only when sorted"], correctIndex:1, explanation:"Streams are non-mutating: they leave the underlying source list unchanged." }
       ],
       "Multithreading Basics Practice Set": [
-        { id:1, prompt:"Which of the following is the correct way to start a new thread's execution in Java?", options:["Calling run() directly on the Thread object", "Calling start() on the Thread object", "Calling execute() on the Thread object", "Threads start automatically when created"], correctIndex:1, explanation:"Calling start() creates a new call stack and actually runs the thread concurrently; calling run() directly just executes it on the current thread." },
-        { id:2, prompt:"What does the `synchronized` keyword primarily help prevent in Java?", options:["Compilation errors", "Race conditions when multiple threads access shared data", "Slow network calls", "Memory leaks"], correctIndex:1, explanation:"`synchronized` ensures only one thread can execute a block/method at a time, preventing race conditions on shared state." },
-        { id:3, prompt:"What is a race condition?", options:["When a thread runs faster than expected", "When multiple threads access and modify shared data concurrently, causing unpredictable results", "A compiler error when using threads", "When a program has too many threads"], correctIndex:1, explanation:"A race condition occurs when the outcome depends on the unpredictable timing/interleaving of multiple threads accessing shared data." }
+        { id:1, prompt:"How do you run a task defined by implementing the `Runnable` interface on a new thread in Java?", options:["Call `run()` directly on the Runnable object", "Pass the Runnable object to `new Thread(runnable)` and call `start()`", "Call `execute()` on the Runnable", "Runnable starts automatically without Thread"], correctIndex:1, explanation:"Passing a `Runnable` to `new Thread(task)` and calling `start()` launches `run()` concurrently on a separate thread." },
+        { id:2, prompt:"Why is implementing `Runnable` often preferred over extending `Thread` in Java?", options:["Java allows extending only one class, so implementing Runnable keeps your class free to extend another class", "Runnable runs twice as fast", "Thread cannot execute code", "Runnable does not need a run() method"], correctIndex:0, explanation:"Because Java has single class inheritance, implementing `Runnable` decouples the task from thread management." },
+        { id:3, prompt:"What happens if you call `t.run()` instead of `t.start()` on a Thread?", options:["Two new threads are created", "It runs synchronously on the current thread instead of starting a new thread", "It throws a compile error", "It pauses the program forever"], correctIndex:1, explanation:"Only `start()` allocates a new call stack for concurrent execution; calling `run()` behaves like a normal method call." },
+        { id:4, prompt:"Which single method must a class define when it implements the `Runnable` interface?", options:["start()", "run()", "main()", "sleep()"], correctIndex:1, explanation:"`Runnable` is a functional interface with a single abstract method: `public void run()`." },
+        { id:5, prompt:"What does `Thread.sleep(1000)` do to the currently executing thread?", options:["Terminates the JVM", "Pauses execution of the current thread for about 1 second (1000 milliseconds)", "Creates 1000 new threads", "Deletes local variables"], correctIndex:1, explanation:"`Thread.sleep(ms)` suspends the calling thread for the specified duration in milliseconds." }
       ],
       "File Handling & Serialization Practice Set": [
-        { id:1, prompt:"Which Java class is commonly used to read a text file line by line efficiently?", options:["FileWriter", "BufferedReader", "ObjectOutputStream", "Scanner only"], correctIndex:1, explanation:"BufferedReader wraps a Reader and provides an efficient readLine() method for reading text files line by line." },
-        { id:2, prompt:"What must a Java class implement in order to be serialized (converted to a byte stream)?", options:["Runnable", "Serializable", "Comparable", "Cloneable only"], correctIndex:1, explanation:"A class must implement the Serializable marker interface for Java's serialization mechanism to convert its objects to bytes." },
-        { id:3, prompt:"Why should file resources be handled with try-with-resources in Java?", options:["It runs faster than any other approach", "It automatically closes the resource even if an exception occurs, preventing leaks", "It removes the need for exception handling entirely", "It is required by the Java compiler"], correctIndex:1, explanation:"try-with-resources automatically closes any resource implementing AutoCloseable at the end of the block, even if an exception is thrown." }
+        { id:1, prompt:"Which Java class is commonly used to read a text file line by line efficiently?", options:["FileWriter", "BufferedReader", "Math", "PrintStream only"], correctIndex:1, explanation:"`BufferedReader` wraps a `FileReader` and provides `readLine()` for efficient line-by-line reading." },
+        { id:2, prompt:"Which Java class is commonly used together with `FileWriter` to write text to a file efficiently?", options:["BufferedWriter", "BufferedReader", "ArrayList", "Scanner"], correctIndex:0, explanation:"`BufferedWriter` buffers characters when writing to a `FileWriter`, reducing disk writes and providing `newLine()`." },
+        { id:3, prompt:"Why should you always close `BufferedReader` and `BufferedWriter` (or use `try-with-resources`)?", options:["To make files smaller", "To flush buffered output and release operating system file handles cleanly", "To rename the file automatically", "To convert text to bytecode"], correctIndex:1, explanation:"Closing writers flushes buffered data to disk, and `try-with-resources` guarantees streams close even if an exception occurs." },
+        { id:4, prompt:"What does `BufferedReader.readLine()` return when it reaches the end of a file?", options:["An empty string \"\"", "null", "-1", "false"], correctIndex:1, explanation:"`readLine()` returns `null` at EOF, which is why loops check `while ((line = reader.readLine()) != null)`." },
+        { id:5, prompt:"What does `FileWriter(path, true)` do compared to `FileWriter(path)`?", options:["Deletes the file first", "Opens the file in append mode instead of overwriting existing content", "Encrypts the text", "Makes the file read-only"], correctIndex:1, explanation:"Passing `true` as the second argument appends new writes to the end of the file." }
       ]
     },
 
     "2029 - Advanced Java Programming": {
       "Multithreading Practice Set": [
-        { id:1, prompt:"Which interface should be implemented to create a thread task in Java without extending Thread?", options:["Callable", "Runnable", "Executor", "Process"], correctIndex:1, explanation:"`Runnable` interface defines the `public void run()` method for multi-threaded execution." },
-        { id:2, prompt:"What does the `synchronized` keyword prevent in Java multithreading?", options:["Thread execution", "Race conditions / concurrent thread interference on shared monitor objects", "Memory allocation", "Compilation errors"], correctIndex:1, explanation:"`synchronized` ensures only one thread can hold the object lock and execute the critical section at a time." },
-        { id:3, prompt:"Which method call causes a Java Thread to start a new call stack and invoke `run()` asynchronously?", options:["run()", "start()", "execute()", "init()"], correctIndex:1, explanation:"Calling `start()` creates a new thread of execution; calling `run()` directly executes synchronously on current thread." }
+        { id:1, prompt:"What is the main advantage of using Java's `ExecutorService` instead of manually creating a new `Thread` for every task?", options:["It reuses a pool of worker threads, reducing the overhead of creating and destroying threads", "It disables concurrency completely", "It only runs on Linux", "It removes the need for tasks"], correctIndex:0, explanation:"`ExecutorService` manages a thread pool so submitted tasks reuse existing worker threads efficiently." },
+        { id:2, prompt:"Which method submits a `Runnable` task to an `ExecutorService` for execution?", options:["compile()", "execute() or submit()", "newInstance()", "waitFor()"], correctIndex:1, explanation:"`execute()` runs a `Runnable` fire-and-forget, and `submit()` accepts `Runnable`/`Callable` and returns a `Future`." },
+        { id:3, prompt:"Why must you call `executorService.shutdown()` when your application is done submitting tasks?", options:["To delete all compiled `.class` files", "To stop accepting new tasks and allow idle pool threads to terminate cleanly", "To force a compilation error", "To double the pool size"], correctIndex:1, explanation:"Non-daemon worker threads stay alive waiting for work until `shutdown()` is called." },
+        { id:4, prompt:"Which factory method creates a fixed-size thread pool of 4 worker threads in Java?", options:["Executors.newFixedThreadPool(4)", "new ThreadPool(4).run()", "Thread.pool(4)", "Runnable.create(4)"], correctIndex:0, explanation:"`Executors.newFixedThreadPool(n)` creates an `ExecutorService` backed by a reusable pool of `n` threads." },
+        { id:5, prompt:"What object is returned by `executorService.submit(callable)` to hold a pending asynchronous result?", options:["Future", "Scanner", "Iterator", "Optional"], correctIndex:0, explanation:"`submit()` returns a `Future` object whose `.get()` method retrieves the task result when ready." }
       ],
       "JDBC Practice Set": [
         { id:1, prompt:"Which JDBC object should be used to execute parameterized SQL queries securely to prevent SQL Injection?", options:["Statement", "PreparedStatement", "ResultSet", "DriverManager"], correctIndex:1, explanation:"`PreparedStatement` precompiles SQL statements and uses placeholder parameters to block SQL injection." },
         { id:2, prompt:"Which method of `Statement` or `PreparedStatement` is used for executing SELECT queries?", options:["executeUpdate()", "executeQuery()", "executeSelect()", "fetch()"], correctIndex:1, explanation:"`executeQuery()` returns a `ResultSet` containing the database query results." },
-        { id:3, prompt:"In JDBC, what method advances the `ResultSet` cursor to the next row?", options:["fetchNext()", "next()", "advance()", "getRow()"], correctIndex:1, explanation:"`next()` advances the cursor by one row and returns `false` when no more rows exist." }
+        { id:3, prompt:"In JDBC, what method advances the `ResultSet` cursor to the next row?", options:["fetchNext()", "next()", "advance()", "getRow()"], correctIndex:1, explanation:"`next()` advances the cursor by one row and returns `false` when no more rows exist." },
+        { id:4, prompt:"Which JDBC class creates the database `Connection` using a JDBC URL, username, and password?", options:["ResultSet", "DriverManager.getConnection(...)", "Statement", "Scanner"], correctIndex:1, explanation:"`DriverManager.getConnection(url, user, pass)` opens a JDBC `Connection` to the database." },
+        { id:5, prompt:"Which method of `Statement` is used for `INSERT`, `UPDATE`, or `DELETE` SQL queries that modify rows?", options:["executeQuery()", "executeUpdate()", "next()", "getString()"], correctIndex:1, explanation:"`executeUpdate()` executes DML statements and returns the number of affected rows." }
       ],
       "Servlets Practice Set": [
         { id:1, prompt:"What is the correct order of Servlet lifecycle methods called by a Java Servlet Container?", options:["service() -> init() -> destroy()", "init() -> service() -> destroy()", "doGet() -> doPost() -> destroy()", "create() -> start() -> end()"], correctIndex:1, explanation:"Servlet container invokes `init()` once, `service()` for every request, and `destroy()` when shutting down." },
         { id:2, prompt:"Which HTTP method is handled by a Servlet when a web form posts sensitive user data?", options:["GET", "POST", "HEAD", "OPTIONS"], correctIndex:1, explanation:"HTTP POST sends form payload in request body, suitable for sensitive or large form data." },
-        { id:3, prompt:"Which object stores user session attributes across multiple HTTP requests in Java web applications?", options:["HttpServletRequest", "HttpSession", "ServletConfig", "ServletContext"], correctIndex:1, explanation:"`HttpSession` persists client state across multiple HTTP requests from the same user browser." }
+        { id:3, prompt:"Which object stores user session attributes across multiple HTTP requests in Java web applications?", options:["HttpServletRequest", "HttpSession", "ServletConfig", "ServletContext"], correctIndex:1, explanation:"`HttpSession` persists client state across multiple HTTP requests from the same user browser." },
+        { id:4, prompt:"How many times does a Servlet Container normally call a Servlet's `init()` method during its lifetime?", options:["Once when the servlet is first initialized", "On every single HTTP request", "Never", "Once per HTML tag"], correctIndex:0, explanation:"`init()` runs once when the servlet loads; `service()` handles every incoming request." },
+        { id:5, prompt:"Which method is called by the Servlet Container just before taking a servlet out of service?", options:["init()", "destroy()", "start()", "compile()"], correctIndex:1, explanation:"`destroy()` gives the servlet a chance to release resources cleanly during shutdown." }
       ],
       "Design Patterns Practice Set": [
-        { id:1, prompt:"Which Design Pattern guarantees that a class has ONLY ONE instance and provides global access to it?", options:["Factory Pattern", "Singleton Pattern", "Builder Pattern", "Observer Pattern"], correctIndex:1, explanation:"Singleton pattern restricts instantiation of a class to a single global instance." },
-        { id:2, prompt:"The Observer Design Pattern falls under which pattern classification?", options:["Creational Pattern", "Structural Pattern", "Behavioral Pattern", "Architectural Pattern"], correctIndex:2, explanation:"Observer pattern is a behavioral pattern that defines a one-to-many dependency notification mechanism." },
-        { id:3, prompt:"Which pattern isolates complex object construction from its representation?", options:["Builder Pattern", "Singleton Pattern", "Adapter Pattern", "Decorator Pattern"], correctIndex:0, explanation:"Builder pattern separates multi-step object construction so the same process produces different configurations." }
+        { id:1, prompt:"The Observer Design Pattern falls under which Gang of Four pattern classification?", options:["Creational Pattern", "Structural Pattern", "Behavioral Pattern", "Database Pattern"], correctIndex:2, explanation:"Observer is a behavioral design pattern that manages one-to-many event notification between objects." },
+        { id:2, prompt:"In the Observer Pattern, what happens when the Subject (Publisher) changes state?", options:["It deletes all classes", "It automatically notifies all registered Observers (Subscribers)", "It locks the JVM", "Observers must restart the program"], correctIndex:1, explanation:"The Subject loops through its subscriber list and calls each Observer's update method whenever its state changes." },
+        { id:3, prompt:"What key design benefit does the Observer Pattern provide in Java?", options:["Loose coupling — the Subject does not need to know concrete details of each Observer", "Faster integer arithmetic", "Automatic SQL generation", "Eliminating all interfaces"], correctIndex:0, explanation:"Observers can be subscribed or unsubscribed dynamically through a common interface without changing the Subject." },
+        { id:4, prompt:"What is the other common name for the 'Subject' in the Observer Pattern?", options:["Singleton", "Publisher / Observable", "Compiler", "Iterator"], correctIndex:1, explanation:"The Subject is often called the Publisher or Observable, while listeners are called Observers or Subscribers." },
+        { id:5, prompt:"In the Observer Pattern, which method lets a listener stop receiving updates from the Subject?", options:["deleteClass()", "unsubscribe() / detach() / removeObserver()", "compile()", "notifyAll()"], correctIndex:1, explanation:"Observers can detach/unsubscribe dynamically so they stop receiving state-change notifications." }
       ],
       "Spring Fundamentals Practice Set": [
         { id:1, prompt:"What core Spring principle delegates creation and injection of object dependencies to the Spring Container?", options:["Aspect Oriented Programming (AOP)", "Dependency Injection (DI) / Inversion of Control (IoC)", "Object Relational Mapping (ORM)", "Model View Controller (MVC)"], correctIndex:1, explanation:"Dependency Injection (DI) lets Spring inject dependencies automatically instead of objects creating them with `new`." },
         { id:2, prompt:"Which Spring Boot annotation identifies a REST controller returning JSON/XML responses?", options:["@Controller", "@RestController", "@Service", "@Component"], correctIndex:1, explanation:"`@RestController` combines `@Controller` and `@ResponseBody` to directly return domain objects as JSON." },
-        { id:3, prompt:"Which annotation instructs Spring to inject a matching bean into a field or constructor?", options:["@InjectBean", "@Autowired", "@Resource", "@Bean"], correctIndex:1, explanation:"`@Autowired` enables Spring's automatic dependency injection for fields, setters, and constructors." }
+        { id:3, prompt:"Which annotation instructs Spring to inject a matching bean into a field or constructor?", options:["@InjectBean", "@Autowired", "@Resource", "@Bean"], correctIndex:1, explanation:"`@Autowired` enables Spring's automatic dependency injection for fields, setters, and constructors." },
+        { id:4, prompt:"Which Spring Boot annotation combines `@Configuration`, `@EnableAutoConfiguration`, and `@ComponentScan`?", options:["@SpringBootApplication", "@RestController", "@Entity", "@Autowired"], correctIndex:0, explanation:"`@SpringBootApplication` marks the main entry point class of a Spring Boot application." },
+        { id:5, prompt:"Which Spring annotation maps an HTTP GET request to a specific controller method?", options:["@PostMapping", "@GetMapping", "@DeleteMapping", "@Service"], correctIndex:1, explanation:"`@GetMapping(\"/path\")` binds HTTP GET requests for that route to the handler method." }
       ],
       "Unit Testing Practice Set": [
-        { id:1, prompt:"In JUnit, which annotation marks a method to run automatically before EACH test method?", options:["@Test", "@BeforeEach", "@AfterAll", "@Setup"], correctIndex:1, explanation:"`@BeforeEach` runs its method before every individual `@Test` method, commonly used to reset test state." },
-        { id:2, prompt:"What is the main purpose of using Mockito in a unit test?", options:["To compile the code faster", "To create fake/mock versions of dependencies so tests are isolated", "To automatically fix bugs", "To generate documentation"], correctIndex:1, explanation:"Mockito creates mock objects that simulate real dependencies, letting you test a class in isolation without a real database or network call." },
-        { id:3, prompt:"What does the 'Arrange-Act-Assert' pattern describe in unit testing?", options:["Three separate test files per class", "A way to structure a test: set up data, perform the action, then check the result", "A build tool configuration", "A design pattern unrelated to testing"], correctIndex:1, explanation:"Arrange-Act-Assert is a common structure: arrange test data, act by calling the method under test, then assert the expected outcome." }
+        { id:1, prompt:"In JUnit 5, which annotation marks a method to run automatically before EACH `@Test` method?", options:["`@Test`", "`@BeforeEach`", "`@AfterAll`", "`@Setup`"], correctIndex:1, explanation:"`@BeforeEach` resets/prepares state before every individual test method." },
+        { id:2, prompt:"What are the three repeating steps of Test-Driven Development (TDD)?", options:["Deploy -> Test -> Code", "Red (write a failing test) -> Green (write minimal code to pass) -> Refactor", "Write docs -> Skip tests -> Ship", "Compile -> Delete -> Rewrite"], correctIndex:1, explanation:"TDD follows Red-Green-Refactor: start with a failing test, make it pass cleanly, then improve the design." },
+        { id:3, prompt:"Which JUnit assertion verifies that an expected value equals the actual value returned by your method?", options:["assertEquals(expected, actual)", "assertCompile()", "assertPrint()", "assertLoop()"], correctIndex:0, explanation:"`assertEquals(expected, actual)` fails the test if the returned result does not match the expected value." },
+        { id:4, prompt:"Which annotation marks a method as an executable unit test case in JUnit 5?", options:["@Run", "@Test", "@Check", "@Method"], correctIndex:1, explanation:"`@Test` marks a method for the JUnit 5 test runner to execute." },
+        { id:5, prompt:"In TDD, why do you write the test BEFORE implementing the production code?", options:["To avoid writing any code", "To clarify expected behavior first and confirm the test actually fails when the feature is missing", "To make builds slower", "Because Java forbids writing tests afterward"], correctIndex:1, explanation:"Seeing a test fail first (Red) verifies the test genuinely checks the requirement." }
       ],
       "Microservices & REST API Practice Set": [
-        { id:1, prompt:"Which HTTP status code should a REST API return when a resource is successfully created?", options:["200 OK", "201 Created", "204 No Content", "301 Moved Permanently"], correctIndex:1, explanation:"`201 Created` explicitly signals that a new resource was successfully created, typically alongside a Location header." },
-        { id:2, prompt:"What does it mean for a REST API to be 'stateless'?", options:["The server never stores any data at all", "Each request contains all the information needed to process it, with no reliance on server-stored session state", "The API has no HTTP status codes", "The client cannot make multiple requests"], correctIndex:1, explanation:"Statelessness means the server does not retain client session state between requests  each request is self-contained." },
-        { id:3, prompt:"What is a key trade-off of a microservices architecture compared to a monolith?", options:["Microservices are always simpler to deploy", "Microservices gain independent scalability but add operational and communication complexity", "Microservices eliminate the need for testing", "Microservices always run faster than monoliths"], correctIndex:1, explanation:"Microservices allow services to scale and deploy independently, but introduce added complexity in inter-service communication, monitoring, and deployment." }
+        { id:1, prompt:"Which HTTP status code should a REST API return when a new resource is successfully created?", options:["200 OK", "201 Created", "404 Not Found", "500 Server Error"], correctIndex:1, explanation:"`201 Created` signals that a POST request created a new resource on the server." },
+        { id:2, prompt:"What does it mean for a REST API to be 'stateless'?", options:["The server never uses a database", "Each request contains all information needed to process it without relying on server-stored client session state", "It cannot return JSON", "Only GET requests are allowed"], correctIndex:1, explanation:"Stateless REST requests are self-contained, making APIs simpler to scale across multiple servers." },
+        { id:3, prompt:"In a standard REST API, which HTTP methods correspond to reading and deleting a resource?", options:["POST to read, PUT to delete", "GET to read, DELETE to delete", "PATCH to read, GET to delete", "HEAD to read, POST to delete"], correctIndex:1, explanation:"REST maps CRUD operations to HTTP verbs: GET (read), POST (create), PUT/PATCH (update), DELETE (remove)." },
+        { id:4, prompt:"Which HTTP status code indicates that the requested resource was NOT found?", options:["200 OK", "201 Created", "404 Not Found", "503 Service Unavailable"], correctIndex:2, explanation:"`404 Not Found` tells the client that no resource exists at the requested URI." },
+        { id:5, prompt:"Which data format is most commonly used in modern REST API requests and responses?", options:["BMP", "JSON", "MP3", "DOCX"], correctIndex:1, explanation:"JSON is lightweight, human-readable, and natively supported across web and mobile languages." }
       ],
       "Caching Practice Set": [
         { id:1, prompt:"What is the main purpose of adding a caching layer in front of a database?", options:["To permanently replace the database", "To reduce repeated load on the database by serving frequently accessed data faster", "To encrypt sensitive data automatically", "To validate incoming SQL queries"], correctIndex:1, explanation:"A cache stores frequently accessed results in fast memory, cutting down redundant, slower database queries." },
         { id:2, prompt:"What does the LRU (Least Recently Used) cache eviction policy do?", options:["Removes the newest item first", "Removes the item that hasn't been accessed for the longest time when the cache is full", "Removes items in random order", "Never removes any items"], correctIndex:1, explanation:"LRU evicts the item that has gone the longest without being accessed, based on the assumption recently used data is likely to be reused soon." },
-        { id:3, prompt:"What is the main risk that makes cache invalidation a hard problem?", options:["Caches always use too much memory", "Serving stale data to users after the underlying data has changed", "Caches slow down every application", "Caches cannot be implemented in Java"], correctIndex:1, explanation:"If a cache isn't properly invalidated or updated when underlying data changes, users may see outdated (stale) information." }
+        { id:3, prompt:"What is the main risk that makes cache invalidation a hard problem?", options:["Caches always use too much memory", "Serving stale data to users after the underlying data has changed", "Caches slow down every application", "Caches cannot be implemented in Java"], correctIndex:1, explanation:"If a cache isn't properly invalidated or updated when underlying data changes, users may see outdated (stale) information." },
+        { id:4, prompt:"In the Cache-Aside pattern, what happens on a cache MISS when reading data?", options:["The app returns an error permanently", "The app reads the data from the database, stores it in the cache, and returns it", "The database is dropped", "The user must reinstall the browser"], correctIndex:1, explanation:"On a miss, cache-aside fetches from the source database and populates the cache for future reads." },
+        { id:5, prompt:"What does TTL (Time To Live) control for an item stored in a cache?", options:["The password length", "How long the cached entry stays valid before it automatically expires", "The SQL table name", "The number of CPU cores"], correctIndex:1, explanation:"TTL limits how long stale data can remain in the cache by expiring entries after a fixed duration." }
       ],
       "Build Tools & CI/CD Practice Set": [
-        { id:1, prompt:"In Maven, which file is primarily used to declare a project's dependencies and build configuration?", options:["build.gradle", "pom.xml", "package.json", "Makefile"], correctIndex:1, explanation:"Maven uses pom.xml (Project Object Model) to define dependencies, plugins, and build configuration for a Java project." },
-        { id:2, prompt:"What is the main purpose of a CI (Continuous Integration) pipeline?", options:["To manually deploy code once a year", "To automatically build and test code changes whenever they're pushed, catching issues early", "To replace the need for version control", "To write code automatically"], correctIndex:1, explanation:"CI pipelines automatically build and run tests on every code change, helping teams catch integration issues quickly." },
-        { id:3, prompt:"What typically happens during the 'test' phase of a Maven/Gradle build lifecycle?", options:["The application is deployed to production", "Automated unit tests are compiled and executed against the code", "The source code is deleted", "Dependencies are downloaded for the first time only"], correctIndex:1, explanation:"The test phase runs the project's automated test suite to verify the code behaves as expected before packaging." }
+        { id:1, prompt:"In Maven, which file declares a project's dependencies, plugins, and build configuration?", options:["build.gradle", "pom.xml", "package.json", "Makefile"], correctIndex:1, explanation:"Maven uses `pom.xml` (Project Object Model) to manage dependencies and builds." },
+        { id:2, prompt:"Where does Maven automatically download project dependencies declared in `pom.xml` from?", options:["Only manually emailed ZIP files", "The Maven Central Repository (cached into your local `.m2` repository)", "Your computer's Recycle Bin", "Windows Registry"], correctIndex:1, explanation:"Maven fetches declared libraries from remote repositories like Maven Central and caches them locally." },
+        { id:3, prompt:"What happens during the `test` phase of the Maven build lifecycle?", options:["The app is deployed to production", "Automated unit tests are executed against the compiled code", "All dependencies are deleted", "Only HTML files are generated"], correctIndex:1, explanation:"The `test` phase compiles and runs the project's unit tests before packaging into a JAR/WAR." },
+        { id:4, prompt:"What Maven command removes old compiled output (`target/`) and builds a fresh package?", options:["mvn delete-all", "mvn clean package", "mvn run-html", "mvn git-push"], correctIndex:1, explanation:"`mvn clean package` deletes the `target/` directory, compiles, tests, and packages the artifact." },
+        { id:5, prompt:"What is the standard directory where Maven expects main Java source code to live?", options:["src/main/java", "java/files", "app/html", "build/source"], correctIndex:0, explanation:"Maven follows convention-over-configuration, placing main sources in `src/main/java` and tests in `src/test/java`." }
       ]
     },
 
@@ -7618,47 +7717,65 @@ body {
       "Arrays & Linked Lists Quiz": [
         { id:1, prompt:"What is the worst-case time complexity to insert an element at the beginning of a Singly Linked List?", options:["O(1)", "O(N)", "O(log N)", "O(N^2)"], correctIndex:0, explanation:"Inserting at head of linked list requires updating new node's next pointer and head reference, taking O(1) constant time." },
         { id:2, prompt:"What is a key difference in memory allocation between Arrays and Linked Lists?", options:["Arrays use non-contiguous memory, Linked Lists use contiguous memory", "Arrays use contiguous memory, Linked Lists use non-contiguous pointer-connected memory", "Both use dynamic non-contiguous memory", "Neither uses memory"], correctIndex:1, explanation:"Array elements sit in contiguous memory locations; linked list nodes are allocated anywhere and linked by pointers." },
-        { id:3, prompt:"What is the time complexity to access an element by index `arr[i]` in a contiguous Array?", options:["O(1)", "O(N)", "O(log N)", "O(N^2)"], correctIndex:0, explanation:"Arrays compute address as `base + i * element_size`, enabling O(1) random access." }
+        { id:3, prompt:"What is the time complexity to access an element by index `arr[i]` in a contiguous Array?", options:["O(1)", "O(N)", "O(log N)", "O(N^2)"], correctIndex:0, explanation:"Arrays compute address as `base + i * element_size`, enabling O(1) random access." },
+        { id:4, prompt:"What is the time complexity to access the k-th element in a Singly Linked List?", options:["O(1)", "O(k) / O(N)", "O(log N)", "O(N^2)"], correctIndex:1, explanation:"Linked lists lack random access, so reaching the k-th node requires traversing pointers from the head." },
+        { id:5, prompt:"Which pointer in the last node of a Singly Linked List marks the end of the list?", options:["Points to null", "Points to index -1", "Points to the middle node", "Points to a random integer"], correctIndex:0, explanation:"The tail node's `next` reference is `null`, signaling the end of the linked list." }
       ],
       "Stacks & Queues Practice Set": [
         { id:1, prompt:"Which ordering principle governs a Stack data structure?", options:["First-In, First-Out (FIFO)", "Last-In, First-Out (LIFO)", "Sorted order", "Random access"], correctIndex:1, explanation:"Stacks operate on LIFO (Last-In, First-Out): the last element pushed is the first one popped." },
         { id:2, prompt:"Which ordering principle governs a standard Queue data structure?", options:["First-In, First-Out (FIFO)", "Last-In, First-Out (LIFO)", "Priority order", "Random access"], correctIndex:0, explanation:"Queues operate on FIFO (First-In, First-Out): elements are enqueued at rear and dequeued from front." },
-        { id:3, prompt:"Which data structure is ideal for checking balanced parentheses in a code expression?", options:["Queue", "Stack", "Tree", "Array"], correctIndex:1, explanation:"Stack pushes opening brackets `(` `{` `[` and pops matching closing brackets to check balance." }
+        { id:3, prompt:"Which data structure is ideal for checking balanced parentheses in a code expression?", options:["Queue", "Stack", "Tree", "Array"], correctIndex:1, explanation:"Stack pushes opening brackets `(` `{` `[` and pops matching closing brackets to check balance." },
+        { id:4, prompt:"What happens if you try to `pop()` from an empty Stack?", options:["It doubles the stack size", "Stack Underflow (empty stack exception/error)", "It returns the maximum integer", "It converts into a queue"], correctIndex:1, explanation:"Popping from an empty stack is called underflow and throws an exception in Java." },
+        { id:5, prompt:"Which Stack operation views the top element WITHOUT removing it?", options:["pop()", "peek()", "enqueue()", "poll()"], correctIndex:1, explanation:"`peek()` inspects the top item while leaving the stack unchanged." }
       ],
       "Recursion Practice Set": [
         { id:1, prompt:"What essential component MUST every recursive function have to prevent infinite execution and stack overflow?", options:["Loop counter", "Base case", "Static variable", "Try-catch block"], correctIndex:1, explanation:"A base case defines the termination condition where the function stops calling itself." },
         { id:2, prompt:"What memory structure handles function parameters and local variables during recursive function calls?", options:["Heap", "Call Stack", "Queue", "Hash Table"], correctIndex:1, explanation:"Each recursive invocation pushes a new stack frame onto the system Call Stack." },
-        { id:3, prompt:"What is the result of `factorial(4)`?", options:["12", "24", "16", "20"], correctIndex:1, explanation:"4! = 4 * 3 * 2 * 1 = 24." }
+        { id:3, prompt:"What is the result of `factorial(4)`?", options:["12", "24", "16", "20"], correctIndex:1, explanation:"4! = 4 * 3 * 2 * 1 = 24." },
+        { id:4, prompt:"What error occurs in Java if a recursive method never hits its base case?", options:["NullPointerException", "StackOverflowError", "ArithmeticException", "SQLException"], correctIndex:1, explanation:"Each call adds a frame to the Call Stack until memory runs out, causing `StackOverflowError`." },
+        { id:5, prompt:"In a recursive Fibonacci function `fib(n) = fib(n-1) + fib(n-2)`, what are the typical base cases?", options:["fib(0) = 0 and fib(1) = 1", "fib(10) = 100", "There are no base cases", "fib(-1) = 5"], correctIndex:0, explanation:"Base cases stop recursion at `n = 0` returning `0` and `n = 1` returning `1`." }
       ],
       "Trees & BST Practice Set": [
         { id:1, prompt:"In a Binary Search Tree, what property holds for every node N?", options:["All values in left subtree < N and right subtree > N", "All values in right subtree < N", "Left child must equal right child", "Nodes are unsorted"], correctIndex:0, explanation:"BST property guarantees left subtree elements < node value < right subtree elements." },
         { id:2, prompt:"Which tree traversal order visits nodes in the sequence: Root -> Left Subtree -> Right Subtree?", options:["In-order", "Pre-order", "Post-order", "Level-order"], correctIndex:1, explanation:"Pre-order visits Root first, then Left child, then Right child." },
-        { id:3, prompt:"What is the maximum number of edges on the longest path from root to a leaf node called?", options:["Depth of leaf", "Height of tree", "Degree of tree", "Width of tree"], correctIndex:1, explanation:"Height of a tree is the length of the longest path from root to a leaf node." }
+        { id:3, prompt:"What is the maximum number of edges on the longest path from root to a leaf node called?", options:["Depth of leaf", "Height of tree", "Degree of tree", "Width of tree"], correctIndex:1, explanation:"Height of a tree is the length of the longest path from root to a leaf node." },
+        { id:4, prompt:"What is the worst-case time complexity of inserting into an unbalanced BST of N nodes?", options:["O(1)", "O(log N)", "O(N)", "O(N^2)"], correctIndex:2, explanation:"If keys arrive already sorted, an unbalanced BST degrades into a chain of height N." },
+        { id:5, prompt:"In a Post-order traversal, in what order are nodes visited?", options:["Root -> Left -> Right", "Left -> Right -> Root", "Right -> Left -> Root", "Level by level"], correctIndex:1, explanation:"Post-order visits both subtrees first, then processes the Root last." }
       ],
       "Sorting & Searching Practice Set": [
-        { id:1, prompt:"Which sorting algorithm repeatedly swaps adjacent elements if they are out of order?", options:["Selection Sort", "Bubble Sort", "Insertion Sort", "Merge Sort"], correctIndex:1, explanation:"Bubble Sort passes through the array, swapping adjacent elements that are out of order." },
-        { id:2, prompt:"What is the average time complexity of Merge Sort?", options:["O(N^2)", "O(N log N)", "O(N)", "O(log N)"], correctIndex:1, explanation:"Merge Sort divides array in half and merges sorted sub-arrays, taking O(N log N) time in all cases." },
-        { id:3, prompt:"What is the time complexity of searching an unsorted array of size N using Linear Search?", options:["O(1)", "O(N)", "O(log N)", "O(N log N)"], correctIndex:1, explanation:"Unsorted linear search must check elements one by one, giving worst/average time O(N)." }
+        { id:1, prompt:"Which algorithmic strategy does Merge Sort use to sort an array?", options:["Greedy selection", "Divide and Conquer — recursively split the array in half, sort each half, then merge them", "Checking adjacent pairs until no swaps remain", "Hashing elements into buckets"], correctIndex:1, explanation:"Merge Sort divides the input recursively down to size-1 subarrays and merges sorted halves back together." },
+        { id:2, prompt:"What is the time complexity of Merge Sort in the best, average, and worst cases?", options:["O(N^2)", "O(N log N)", "O(N)", "O(log N)"], correctIndex:1, explanation:"Splitting produces log N levels and merging does O(N) work per level, giving O(N log N) in all cases." },
+        { id:3, prompt:"How much extra (auxiliary) space does standard array-based Merge Sort require?", options:["O(1)", "O(N)", "O(log N)", "O(N^2)"], correctIndex:1, explanation:"Merging two sorted halves requires temporary storage proportional to the array size, O(N)." },
+        { id:4, prompt:"In Merge Sort, what is the base case that stops the recursive splitting?", options:["Subarray has length 0 or 1 (already sorted)", "Subarray has length 100", "Array contains negative numbers", "Pivot equals zero"], correctIndex:0, explanation:"A single-element (or empty) subarray is trivially sorted and requires no further splitting." },
+        { id:5, prompt:"Is Merge Sort a stable sorting algorithm (preserving relative order of equal elements)?", options:["Yes, standard Merge Sort is stable", "No, never", "Only on odd-length arrays", "Only in Python"], correctIndex:0, explanation:"When merging equal keys, choosing the left subarray's element first keeps original order intact." }
       ],
       "Graphs Practice Set": [
-        { id:1, prompt:"Which data structure is used to implement Breadth-First Search (BFS) so nodes are visited level by level?", options:["Stack", "Queue", "Priority Queue", "Linked List"], correctIndex:1, explanation:"BFS uses a Queue (FIFO) so it explores all neighbors at the current depth before moving deeper." },
-        { id:2, prompt:"A graph represented with an adjacency list generally uses how much space, for V vertices and E edges?", options:["O(V^2) always", "O(V + E)", "O(E^2)", "O(1) constant space"], correctIndex:1, explanation:"An adjacency list only stores actual edges per vertex, giving O(V + E) space  more efficient than a matrix for sparse graphs." },
-        { id:3, prompt:"Depth-First Search (DFS) is naturally implemented using which approach?", options:["A queue only", "Recursion or an explicit stack", "A hash map only", "A sorted array"], correctIndex:1, explanation:"DFS dives as deep as possible before backtracking, which maps naturally to recursion (using the call stack) or an explicit stack." }
+        { id:1, prompt:"Which data structure is used to implement Breadth-First Search (BFS) so nodes are visited level by level?", options:["Stack", "Queue", "Priority Queue", "Binary Heap"], correctIndex:1, explanation:"BFS uses a Queue (FIFO) to explore every neighbor at the current level before moving deeper." },
+        { id:2, prompt:"Why must BFS mark nodes as `visited` when traversing a graph?", options:["To make the code longer", "To avoid revisiting nodes and entering infinite loops on cycles", "To sort edges alphabetically", "To convert the graph into an array"], correctIndex:1, explanation:"Without a visited flag/set, cyclic graphs cause BFS to enqueue the same nodes endlessly." },
+        { id:3, prompt:"For an unweighted graph, what useful guarantee does BFS provide?", options:["It finds the longest path", "It finds the shortest path (fewest edges) from the starting node to any reachable node", "It works only on trees", "It always sorts vertex labels"], correctIndex:1, explanation:"Because BFS explores outward layer by layer, the first time it reaches a node is via the minimum number of edges." },
+        { id:4, prompt:"What is the time complexity of BFS on a graph represented with an adjacency list (V vertices, E edges)?", options:["O(1)", "O(V + E)", "O(V^2)", "O(V * E)"], correctIndex:1, explanation:"BFS visits each vertex and inspects each edge at most once (or twice if undirected), taking O(V + E)." },
+        { id:5, prompt:"When a node is popped from the BFS queue, what does BFS push into the queue next?", options:["Only the starting node again", "All of its unvisited neighboring nodes", "Only the largest vertex ID", "Random nodes from the whole graph"], correctIndex:1, explanation:"BFS expands outward by enqueuing every unvisited neighbor of the current node." }
       ],
       "Hashing Practice Set": [
         { id:1, prompt:"What is the average-case time complexity for insertion and lookup in a well-designed Hash Table?", options:["O(1)", "O(log N)", "O(N)", "O(N log N)"], correctIndex:0, explanation:"A good hash function distributes keys evenly, giving average O(1) constant-time insertion and lookup." },
         { id:2, prompt:"What is a 'collision' in the context of hash tables?", options:["When the table runs out of memory", "When two different keys hash to the same index/bucket", "When a key is deleted incorrectly", "When the hash table is sorted"], correctIndex:1, explanation:"A collision occurs when two distinct keys produce the same hash value, requiring a strategy like chaining or open addressing to resolve." },
-        { id:3, prompt:"Using a HashSet to detect duplicate elements in an array typically achieves what overall time complexity?", options:["O(N^2)", "O(N log N)", "O(N)", "O(1)"], correctIndex:2, explanation:"Inserting each of N elements into a HashSet takes average O(1) per insertion, giving O(N) overall to detect duplicates  much faster than the O(N^2) brute-force comparison." }
+        { id:3, prompt:"Using a HashSet to detect duplicate elements in an array typically achieves what overall time complexity?", options:["O(N^2)", "O(N log N)", "O(N)", "O(1)"], correctIndex:2, explanation:"Inserting each of N elements into a HashSet takes average O(1) per insertion, giving O(N) overall to detect duplicates  much faster than the O(N^2) brute-force comparison." },
+        { id:4, prompt:"In Separate Chaining, how are multiple keys that hash to the same bucket stored?", options:["Overwritten silently", "Stored together in a linked list (or list/tree) at that bucket", "Deleted from memory", "Moved to a different database"], correctIndex:1, explanation:"Chaining links colliding entries in a bucket structure so none are lost." },
+        { id:5, prompt:"What happens when a Hash Table's load factor exceeds its threshold?", options:["It stops accepting keys permanently", "It resizes (doubles capacity) and rehashes existing keys to keep operations fast", "It converts into a stack", "It removes every second key"], correctIndex:1, explanation:"Rehashing into a larger array reduces collisions and maintains average O(1) lookup." }
       ],
       "Dynamic Programming Practice Set": [
         { id:1, prompt:"What is the key requirement for a problem to be solvable efficiently using Dynamic Programming?", options:["The problem must be sortable", "The problem has overlapping subproblems and optimal substructure", "The problem must involve a graph", "The problem must have only one possible solution"], correctIndex:1, explanation:"DP applies when a problem can be broken into smaller subproblems that repeat (overlap) and whose optimal solutions combine into the overall optimal solution." },
         { id:2, prompt:"What is the main difference between the top-down (memoization) and bottom-up (tabulation) DP approaches?", options:["They always produce different final answers", "Top-down uses recursion with caching; bottom-up builds the solution iteratively from smaller subproblems first", "Bottom-up cannot be used for the Knapsack problem", "Top-down never uses extra memory"], correctIndex:1, explanation:"Memoization caches results of recursive calls (top-down), while tabulation iteratively fills a table starting from the base cases (bottom-up)." },
-        { id:3, prompt:"In the classic 0/1 Knapsack problem, what does 'optimal substructure' mean here?", options:["The best solution can be sorted alphabetically", "The optimal solution to the whole problem can be built from optimal solutions to smaller sub-instances of it", "There is exactly one correct answer always", "The knapsack must be exactly half full"], correctIndex:1, explanation:"Optimal substructure means the best overall solution is composed of the best solutions to its subproblems  a core requirement for DP to apply." }
+        { id:3, prompt:"In the classic 0/1 Knapsack problem, what does 'optimal substructure' mean here?", options:["The best solution can be sorted alphabetically", "The optimal solution to the whole problem can be built from optimal solutions to smaller sub-instances of it", "There is exactly one correct answer always", "The knapsack must be exactly half full"], correctIndex:1, explanation:"Optimal substructure means the best overall solution is composed of the best solutions to its subproblems  a core requirement for DP to apply." },
+        { id:4, prompt:"Compared to naive recursion (O(2^N)), what is the time complexity of Fibonacci using DP memoization or tabulation?", options:["O(2^N)", "O(N)", "O(N^3)", "O(N!)"], correctIndex:1, explanation:"Each subproblem `fib(0)..fib(N)` is computed only once, reducing exponential work to linear O(N)." },
+        { id:5, prompt:"Which DP technique uses a recursive function plus a cache (array or HashMap)?", options:["Tabulation (bottom-up)", "Memoization (top-down)", "Binary Search", "Greedy Selection"], correctIndex:1, explanation:"Memoization stores previously computed recursive results so repeated calls return immediately." }
       ],
       "Heaps & Priority Queues Practice Set": [
         { id:1, prompt:"In a Min-Heap, where is the smallest element always located?", options:["At a random leaf node", "At the root node", "At the last index of the array", "In the rightmost subtree only"], correctIndex:1, explanation:"The min-heap property guarantees every parent is smaller than or equal to its children, so the smallest value is always at the root." },
         { id:2, prompt:"What is the time complexity of inserting a new element into a heap of size N?", options:["O(1)", "O(log N)", "O(N)", "O(N log N)"], correctIndex:1, explanation:"Inserting into a heap adds the element at the end then 'bubbles it up' to restore the heap property, taking O(log N) time proportional to the tree height." },
-        { id:3, prompt:"Which structure is typically used internally to implement a Priority Queue efficiently?", options:["A plain unsorted array", "A heap", "A linked list", "A hash map"], correctIndex:1, explanation:"Priority queues are commonly implemented using a heap, since it efficiently supports both insertion and extract-min/max in O(log N) time." }
+        { id:3, prompt:"Which structure is typically used internally to implement a Priority Queue efficiently?", options:["A plain unsorted array", "A heap", "A linked list", "A hash map"], correctIndex:1, explanation:"Priority queues are commonly implemented using a heap, since it efficiently supports both insertion and extract-min/max in O(log N) time." },
+        { id:4, prompt:"In a Priority Queue backed by a Min-Heap, what is the time complexity of peeking at the minimum element?", options:["O(1)", "O(log N)", "O(N)", "O(N log N)"], correctIndex:0, explanation:"The minimum element sits directly at the root (index 0), so peeking takes constant O(1) time." },
+        { id:5, prompt:"What is the time complexity of removing (polling) the highest-priority element from a heap of size N?", options:["O(1)", "O(log N)", "O(N)", "O(N^2)"], correctIndex:1, explanation:"Polling removes the root, moves the last leaf to the root, and sifts it down along tree height O(log N)." }
       ]
     },
 
@@ -7666,80 +7783,108 @@ body {
       "Aptitude Mock Test 1": [
         { id:1, prompt:"If a student scores 45 out of 60 in a test, what is their percentage score?", options:["65%", "75%", "80%", "70%"], correctIndex:1, explanation:"Percentage = (45 / 60) * 100 = 0.75 * 100 = 75%." },
         { id:2, prompt:"A train 150 meters long passes a pole in 10 seconds. What is the speed of the train in km/h?", options:["54 km/h", "45 km/h", "60 km/h", "36 km/h"], correctIndex:0, explanation:"Speed = 150m / 10s = 15 m/s. In km/h: 15 * (18 / 5) = 54 km/h." },
-        { id:3, prompt:"If ratio A:B = 2:3 and B:C = 4:5, what is the ratio A:C?", options:["8:15", "2:5", "6:15", "5:8"], correctIndex:0, explanation:"A/C = (A/B) * (B/C) = (2/3) * (4/5) = 8/15." }
+        { id:3, prompt:"If ratio A:B = 2:3 and B:C = 4:5, what is the ratio A:C?", options:["8:15", "2:5", "6:15", "5:8"], correctIndex:0, explanation:"A/C = (A/B) * (B/C) = (2/3) * (4/5) = 8/15." },
+        { id:4, prompt:"A shopkeeper buys an item for ₹400 and sells it for ₹500. What is the profit percentage?", options:["20%", "25%", "15%", "10%"], correctIndex:1, explanation:"Profit = 100. Profit% = (100 / 400) × 100 = 25%." },
+        { id:5, prompt:"If 6 workers can finish a task in 10 days, how many days will 12 workers take at the same rate?", options:["20 days", "5 days", "8 days", "12 days"], correctIndex:1, explanation:"Work is inversely proportional to workers: (6 × 10) / 12 = 5 days." }
       ],
       "Logical Reasoning Mock Test": [
         { id:1, prompt:"Pointing to a photo, a man says 'I have no siblings, but that man's father is my father's son.' Who is in the photo?", options:["His nephew", "His son", "His father", "Himself"], correctIndex:1, explanation:"'My father's son' with no siblings means 'Myself'. 'That man's father is myself' -> That man is his son." },
         { id:2, prompt:"Complete the number series: 2, 6, 12, 20, 30, ?", options:["40", "42", "44", "36"], correctIndex:1, explanation:"Differences between terms are 4, 6, 8, 10... Next difference is 12: 30 + 12 = 42." },
-        { id:3, prompt:"If 'JAVA' is coded as 'KBWB' (shifting each letter by +1), how is 'CODE' coded?", options:["DPEF", "DPEC", "EQFF", "BNCD"], correctIndex:0, explanation:"C->D, O->P, D->E, E->F. The result is DPEF." }
+        { id:3, prompt:"If 'JAVA' is coded as 'KBWB' (shifting each letter by +1), how is 'CODE' coded?", options:["DPEF", "DPEC", "EQFF", "BNCD"], correctIndex:0, explanation:"C->D, O->P, D->E, E->F. The result is DPEF." },
+        { id:4, prompt:"Find the next letter in the sequence: A, C, F, J, O, ?", options:["T", "U", "V", "S"], correctIndex:1, explanation:"Gaps increase by +2, +3, +4, +5, so next gap is +6: O (15) + 6 = U (21)." },
+        { id:5, prompt:"If all Developers are Coders, and some Coders are Designers, which statement MUST be true?", options:["All Designers are Developers", "Some Coders are Developers", "No Developers are Coders", "All Designers are Coders"], correctIndex:1, explanation:"Since all Developers belong to Coders, at least some Coders are Developers (assuming non-empty set)." }
       ],
       "Resume Review Checklist": [
         { id:1, prompt:"What is the recommended resume length for fresh graduates applying to entry-level software roles?", options:["1 page", "3 pages", "4 pages", "2-3 pages"], correctIndex:0, explanation:"Recruiters prefer a clean, concise 1-page technical resume for entry-level candidates." },
         { id:2, prompt:"What is the best way to describe project experience on a resume?", options:["List technologies only", "Accomplished [X], as measured by [Y], by doing [Z]", "Write a 5-paragraph summary", "Copy job descriptions"], correctIndex:1, explanation:"Google's X-Y-Z formula clearly demonstrates technical action, quantification, and impact." },
-        { id:3, prompt:"Which profile link should be explicitly verified and clickable at the top of a developer resume?", options:["High school page", "GitHub & LinkedIn profile links", "Personal home address", "Driving license"], correctIndex:1, explanation:"GitHub and LinkedIn links let technical recruiters evaluate code repositories and professional background." }
+        { id:3, prompt:"Which profile link should be explicitly verified and clickable at the top of a developer resume?", options:["High school page", "GitHub & LinkedIn profile links", "Personal home address", "Driving license"], correctIndex:1, explanation:"GitHub and LinkedIn links let technical recruiters evaluate code repositories and professional background." },
+        { id:4, prompt:"What is the recommended resume length for a fresher / campus placement student?", options:["1 page", "4 pages", "6 pages", "Half a paragraph"], correctIndex:0, explanation:"A concise, well-formatted 1-page resume highlights your strongest projects and skills quickly." },
+        { id:5, prompt:"Which bullet style is strongest on a technical resume?", options:["Responsible for backend", "Built a REST API in Spring Boot reducing query latency by 35%", "Worked on Java stuff", "Helped with a team project"], correctIndex:1, explanation:"Action verb + technology + measurable impact gives recruiters concrete proof of your contribution." }
       ],
       "Group Discussion Mock Round": [
         { id:1, prompt:"What is the most effective approach when participating in a Group Discussion (GD)?", options:["Shout continuously to dominate", "Listen actively, contribute structured logical points, and build on ideas", "Stay silent throughout", "Argue aggressively"], correctIndex:1, explanation:"GD evaluates active listening, teamwork, logical reasoning, and structured communication." },
         { id:2, prompt:"How should you enter a discussion politely when others are speaking?", options:["Interrupt by shouting louder", "Acknowledge the previous point briefly and state your perspective clearly", "Walk away", "Talk about unrelated topics"], correctIndex:1, explanation:"Polite acknowledgment followed by clear reasoning shows professional etiquette and leadership." },
-        { id:3, prompt:"What attribute do recruiters evaluate during a GD round?", options:["Pacing, active listening, teamwork, and reasoning skills", "Loudness of voice", "Typing speed", "Memorized dictionary words"], correctIndex:0, explanation:"Recruiters evaluate interpersonal communication, collaboration, and structured thought processes." }
+        { id:3, prompt:"What attribute do recruiters evaluate during a GD round?", options:["Pacing, active listening, teamwork, and reasoning skills", "Loudness of voice", "Typing speed", "Memorized dictionary words"], correctIndex:0, explanation:"Recruiters evaluate interpersonal communication, collaboration, and structured thought processes." },
+        { id:4, prompt:"If you disagree with another candidate's point in a GD, how should you respond?", options:["Insult their idea loudly", "Politely acknowledge their view and offer a counter-argument supported by facts or logic", "Ignore the entire discussion", "Leave the room"], correctIndex:1, explanation:"Respectful disagreement backed by reasoning shows maturity and composure." },
+        { id:5, prompt:"How is summarizing near the end of a GD helpful?", options:["It shows active listening, synthesis, and leadership when done concisely and fairly", "It wastes everyone's time", "It proves you spoke the loudest", "Recruiters penalize summaries"], correctIndex:0, explanation:"A balanced summary reflecting key points demonstrates leadership and attention to the group." }
       ],
       "Technical Interview Mock Round": [
         { id:1, prompt:"What is the first step after an interviewer presents a coding problem?", options:["Immediately write code silently", "Ask clarifying questions and state input/output constraints out loud", "Give up", "Copy code from internet"], correctIndex:1, explanation:"Clarifying constraints ensures you understand edge cases and target complexity before coding." },
         { id:2, prompt:"How should you present your problem-solving approach during a technical interview?", options:["Explain brute-force approach first, then discuss how to optimize it", "Hide unoptimized ideas", "Refuse to speak", "Only state final answer"], correctIndex:0, explanation:"Discussing brute-force first shows problem solving and builds a baseline toward the optimal solution." },
-        { id:3, prompt:"What should you do if you get stuck while coding in an interview?", options:["Communicate your thought process and ask for subtle guidance", "Quit interview", "Stay silent for 20 minutes", "Blame the interviewer"], correctIndex:0, explanation:"Interviewers evaluate how you collaborate and respond to hints when facing obstacles." }
+        { id:3, prompt:"What should you do if you get stuck while coding in an interview?", options:["Communicate your thought process and ask for subtle guidance", "Quit interview", "Stay silent for 20 minutes", "Blame the interviewer"], correctIndex:0, explanation:"Interviewers evaluate how you collaborate and respond to hints when facing obstacles." },
+        { id:4, prompt:"Why should you narrate your thought process out loud during a coding interview?", options:["Interviewers assess how you reason and can offer helpful nudges when they can follow your thinking", "To hide mistakes", "To avoid solving the problem", "Because silent typing crashes the editor"], correctIndex:0, explanation:"Thinking aloud turns the interview into a collaborative problem-solving discussion." },
+        { id:5, prompt:"After writing working code in a technical interview, what should you check?", options:["Nothing at all", "Edge cases such as empty input, single element, duplicates, or very large inputs", "Only font color", "Whether the chair is comfortable"], correctIndex:1, explanation:"Testing edge cases shows thoroughness and catches subtle bugs before the interviewer points them out." }
       ],
       "Data Interpretation Practice Set": [
         { id:1, prompt:"A pie chart shows a company's expenses: Salaries 40%, Rent 20%, Marketing 15%, Others 25%. If total expenses are 8,00,000, how much is spent on Rent?", options:["1,20,000", "1,60,000", "2,00,000", "80,000"], correctIndex:1, explanation:"Rent = 20% of 8,00,000 = 0.20 * 8,00,000 = 1,60,000." },
         { id:2, prompt:"A bar graph shows monthly sales (in units): Jan-200, Feb-250, Mar-180, Apr-270. What is the average monthly sales over these 4 months?", options:["220", "225", "230", "225.5"], correctIndex:1, explanation:"Average = (200+250+180+270)/4 = 900/4 = 225." },
-        { id:3, prompt:"A line graph shows a company's profit rising from 5 lakh in Year 1 to 8 lakh in Year 3. What is the overall percentage increase?", options:["50%", "60%", "40%", "37.5%"], correctIndex:1, explanation:"Increase = (8-5)/5 * 100 = 3/5 * 100 = 60%." }
+        { id:3, prompt:"A line graph shows a company's profit rising from 5 lakh in Year 1 to 8 lakh in Year 3. What is the overall percentage increase?", options:["50%", "60%", "40%", "37.5%"], correctIndex:1, explanation:"Increase = (8-5)/5 * 100 = 3/5 * 100 = 60%." },
+        { id:4, prompt:"If a student's marks increased from 60 to 75, what is the percentage increase?", options:["15%", "20%", "25%", "30%"], correctIndex:2, explanation:"Increase = 15. Percentage increase = (15 / 60) × 100 = 25%." },
+        { id:5, prompt:"In a class of 50 students, 30% chose Java. How many students chose Java?", options:["10", "15", "20", "30"], correctIndex:1, explanation:"30% of 50 = 0.30 × 50 = 15 students." }
       ],
       "Cover Letter & Branding Checklist": [
         { id:1, prompt:"What should the opening line of a strong cover letter typically avoid?", options:["A specific reason for applying to that company", "A generic phrase like 'I am writing to apply for...'", "Mentioning a relevant project", "Naming the exact role"], correctIndex:1, explanation:"Generic opening lines fail to grab attention; recruiters skim past boilerplate phrasing quickly." },
         { id:2, prompt:"Why should your LinkedIn headline avoid simply repeating your job title alone?", options:["It's against LinkedIn's rules", "A headline with key skills and value is more discoverable in recruiter searches", "Headlines don't matter at all", "It must always match your resume title exactly"], correctIndex:1, explanation:"Recruiters search LinkedIn by skills and keywords, so a descriptive headline improves visibility." },
-        { id:3, prompt:"What makes a GitHub README effective as part of a personal brand?", options:["Listing every file in the repository", "A clear project description, setup steps, and the problem it solves", "Leaving it as the default template", "Writing it only in code comments"], correctIndex:1, explanation:"A clear README helps a recruiter quickly understand the project's purpose and your contribution." }
+        { id:3, prompt:"What makes a GitHub README effective as part of a personal brand?", options:["Listing every file in the repository", "A clear project description, setup steps, and the problem it solves", "Leaving it as the default template", "Writing it only in code comments"], correctIndex:1, explanation:"A clear README helps a recruiter quickly understand the project's purpose and your contribution." },
+        { id:4, prompt:"Why should your GitHub profile pin your best 3–4 repositories?", options:["Recruiters spend only seconds scanning profiles, so pinning showcases your strongest work immediately", "GitHub limits accounts to 3 repos", "Unpinned repos are deleted", "Pins make code run faster"], correctIndex:0, explanation:"Pinned repos with clean READMEs immediately highlight your skills and project quality." },
+        { id:5, prompt:"What should you do before sending a cover letter to a recruiter?", options:["Keep another company's name in it", "Proofread carefully and tailor the role, company name, and relevant skills", "Send it completely blank", "Write it in all caps"], correctIndex:1, explanation:"Tailoring and proofreading demonstrates genuine interest and attention to detail." }
       ]
     },
 
     "2029 Semester Exams": {
       "DBMS Revision Practice Set": [
-        { id:1, prompt:"What is the primary function of a Foreign Key in relational database design?", options:["Ensure unique values in a table", "Enforce Referential Integrity between two related tables", "Speed up sorting", "Store binary blobs"], correctIndex:1, explanation:"Foreign keys reference primary keys of parent tables to enforce referential integrity." },
-        { id:2, prompt:"Which normal form specifically addresses eliminating transitive functional dependencies (X -> Y and Y -> Z)?", options:["1NF", "2NF", "3NF", "BCNF"], correctIndex:2, explanation:"3NF requires that no non-prime attribute is transitively dependent on any candidate key." },
-        { id:3, prompt:"In database transaction processing, what does the letter 'I' stand for in ACID?", options:["Integrity", "Isolation", "Indexing", "Independence"], correctIndex:1, explanation:"Isolation ensures concurrently executing transactions do not interfere with each other's execution." }
+        { id:1, prompt:"In a relational database, what is the role of a Primary Key?", options:["To store duplicate values intentionally", "To uniquely identify each row/record in a table", "To connect to Wi-Fi", "To replace all table columns"], correctIndex:1, explanation:"Every record in a relational table is uniquely identified by its primary key (which cannot be NULL or duplicated)." },
+        { id:2, prompt:"What is the primary function of a Foreign Key in relational database design?", options:["To link a row in one table to a Primary Key in another table and preserve referential integrity", "To delete all rows automatically", "To speed up image compression", "To replace SQL queries"], correctIndex:0, explanation:"Foreign keys establish relationships between related tables (such as orders referencing a customer ID)." },
+        { id:3, prompt:"In a relational database table, what do rows and columns represent?", options:["Rows are schemas; columns are databases", "Rows are individual records (tuples); columns are attributes/fields", "Rows are indexes; columns are passwords", "They mean the exact same thing"], correctIndex:1, explanation:"Each row holds one entity record and each column holds a specific attribute of that entity." },
+        { id:4, prompt:"Can a Primary Key column contain a NULL value in a relational database?", options:["Yes, unlimited NULLs", "No, a Primary Key must be unique and NOT NULL", "Only on Mondays", "Only for text columns"], correctIndex:1, explanation:"Entity integrity requires every primary key value to be unique and non-null." },
+        { id:5, prompt:"Which SQL language subset includes commands like `CREATE TABLE`, `ALTER`, and `DROP`?", options:["DML (Data Manipulation Language)", "DDL (Data Definition Language)", "DCL (Data Control Language)", "TCL (Transaction Control Language)"], correctIndex:1, explanation:"DDL defines and modifies database schema structures." }
       ],
       "Java Revision Practice Set": [
-        { id:1, prompt:"Can a Java abstract class contain concrete (implemented) methods alongside abstract methods?", options:["No, only abstract methods", "Yes, abstract classes can contain both abstract and concrete methods", "No, abstract classes have no methods", "Only static methods"], correctIndex:1, explanation:"Abstract classes can contain full concrete implementations, instance variables, and abstract methods." },
-        { id:2, prompt:"What is the difference between `==` operator and `.equals()` method when comparing String objects in Java?", options:["`==` checks content, `.equals()` checks memory address", "`==` checks memory reference/address, `.equals()` checks string content value", "Both are identical", "`.equals()` is for numbers only"], correctIndex:1, explanation:"`==` tests reference equality (same object in memory); `.equals()` tests value equality (same characters)." },
-        { id:3, prompt:"Which collection class in Java implements `Set` and maintains elements in natural sorted order?", options:["ArrayList", "HashSet", "TreeSet", "LinkedList"], correctIndex:2, explanation:"`TreeSet` uses a Red-Black tree implementation to store unique elements in ascending sorted order." }
+        { id:1, prompt:"What is the relationship between JDK, JRE, and JVM in Java?", options:["JVM contains JDK which contains JRE", "JDK contains JRE (plus compiler/dev tools), and JRE contains the JVM (plus core libraries)", "They are three unrelated languages", "JRE is used only to edit HTML"], correctIndex:1, explanation:"JDK is for developing Java apps, JRE is for running them, and JVM executes the compiled bytecode." },
+        { id:2, prompt:"What does the Java compiler (`javac`) convert `.java` source files into?", options:["Machine code specific to one CPU", "Platform-independent bytecode (`.class` files)", "SQL scripts", "HTML web pages"], correctIndex:1, explanation:"Java compiles source code into intermediate bytecode that any OS-specific JVM can execute." },
+        { id:3, prompt:"Which component makes Java's 'Write Once, Run Anywhere' possible?", options:["The platform-specific JVM executing the same bytecode across operating systems", "The text editor", "A database index", "The browser cache"], correctIndex:0, explanation:"Because Windows, macOS, and Linux each have a JVM, the same `.class` bytecode runs on all of them." },
+        { id:4, prompt:"If you only want to RUN a compiled Java program (without compiling new code), which component is enough?", options:["JRE (which includes the JVM)", "HTML editor", "PostgreSQL", "Only `javac`"], correctIndex:0, explanation:"The Java Runtime Environment (JRE) provides the JVM and core libraries needed to run `.class` bytecode." },
+        { id:5, prompt:"Which tool inside the JDK compiles `.java` source code into `.class` bytecode?", options:["java", "javac", "javadoc", "jar"], correctIndex:1, explanation:"`javac` is the Java compiler; `java` launches the JVM to execute compiled classes." }
       ],
       "DSA Revision Practice Set": [
-        { id:1, prompt:"What is the average lookup time complexity in a Hash Table vs a Binary Search Tree?", options:["Hash Table: O(1), BST: O(log N)", "Hash Table: O(N), BST: O(1)", "Both are O(N)", "Hash Table: O(log N), BST: O(1)"], correctIndex:0, explanation:"Hash Tables offer average O(1) direct index lookups, while balanced BSTs offer O(log N) search." },
-        { id:2, prompt:"Which data structure operates on Last-In, First-Out (LIFO) order?", options:["Queue", "Stack", "Array", "Linked List"], correctIndex:1, explanation:"Stack operates on LIFO (Last-In, First-Out) push/pop operations." },
-        { id:3, prompt:"What is the worst-case space complexity of Depth First Search (DFS) on a tree of height H?", options:["O(1)", "O(H)", "O(2^H)", "O(H^2)"], correctIndex:1, explanation:"DFS stores at most H frames on the call stack at any point during traversal." }
+        { id:1, prompt:"In a Graph data structure, what are the two fundamental building blocks?", options:["Rows and Columns", "Vertices (nodes) and Edges (connections)", "Keys and Foreign Keys", "Headers and Footers"], correctIndex:1, explanation:"A graph consists of vertices/nodes representing entities and edges representing connections between them." },
+        { id:2, prompt:"What is the difference between a directed graph and an undirected graph?", options:["Directed edges have a one-way direction; undirected edges connect two nodes both ways", "Undirected graphs have no nodes", "Directed graphs cannot have cycles", "There is no difference"], correctIndex:0, explanation:"Directed graphs use one-way arrows between nodes, while undirected edges represent symmetric two-way connections." },
+        { id:3, prompt:"Which two common ways are used to represent a Graph in memory?", options:["Adjacency Matrix and Adjacency List", "Stack and Queue", "Try and Catch", "HTML and CSS"], correctIndex:0, explanation:"Graphs are typically stored using either a 2D adjacency matrix or an adjacency list of neighbor lists." },
+        { id:4, prompt:"In a weighted graph, what do the numbers attached to edges represent?", options:["Vertex names", "Cost, distance, or capacity between connected nodes", "Syntax errors", "Random passwords"], correctIndex:1, explanation:"Weighted edges model costs such as road distance, latency, or travel time." },
+        { id:5, prompt:"For a sparse graph (very few edges compared to V²), which representation generally saves more memory?", options:["Adjacency Matrix", "Adjacency List", "Both use identical memory", "Neither stores edges"], correctIndex:1, explanation:"An adjacency list stores only existing edges (O(V + E)) instead of an entire V × V matrix." }
       ],
       "Algorithms Revision Practice Set": [
-        { id:1, prompt:"What is the primary use of Master Theorem in algorithm analysis?", options:["Sorting arrays", "Solving recurrence relations of divide-and-conquer algorithms T(n) = aT(n/b) + f(n)", "Finding shortest paths", "Hashing keys"], correctIndex:1, explanation:"Master Theorem provides asymptotic time bounds for divide-and-conquer recurrences." },
-        { id:2, prompt:"Which algorithmic approach solves Fractional Knapsack vs 0/1 Knapsack problem?", options:["Fractional: Greedy approach, 0/1: Dynamic Programming", "Fractional: Dynamic Programming, 0/1: Greedy", "Both use Greedy", "Both use Divide and Conquer"], correctIndex:0, explanation:"Fractional Knapsack allows breaking items (Greedy by ratio); 0/1 Knapsack requires DP due to 0 or 1 choice constraint." },
-        { id:3, prompt:"What is the average time complexity of Quick Select algorithm to find the K-th smallest element?", options:["O(N log N)", "O(N)", "O(N^2)", "O(log N)"], correctIndex:1, explanation:"Quick Select partitioning only recurses into one half, achieving average O(N) linear time." }
+        { id:1, prompt:"What does Big-O notation describe about an algorithm?", options:["Exact execution time in milliseconds on one laptop", "How the algorithm's runtime or space grows as input size N gets large", "The number of lines in the source file", "The monitor refresh rate"], correctIndex:1, explanation:"Big-O expresses asymptotic growth rate independent of specific hardware or constant factors." },
+        { id:2, prompt:"Which order ranks these Big-O time complexities from FASTEST (best) to SLOWEST as N grows large?", options:["O(N^2) < O(N) < O(log N) < O(1)", "O(1) < O(log N) < O(N) < O(N^2)", "O(N) < O(1) < O(N^2) < O(log N)", "O(log N) < O(1) < O(N^2) < O(N)"], correctIndex:1, explanation:"Constant O(1) grows slowest, followed by logarithmic O(log N), linear O(N), and quadratic O(N^2)." },
+        { id:3, prompt:"In Big-O notation, how is `O(3N^2 + 5N + 10)` simplified?", options:["O(18N)", "O(N^2)", "O(5N)", "O(10)"], correctIndex:1, explanation:"Big-O drops constant multipliers and lower-order terms, leaving the dominant term `O(N^2)`." },
+        { id:4, prompt:"Which Big-O complexity represents constant time that does not grow with input size N?", options:["O(1)", "O(N)", "O(N log N)", "O(N^2)"], correctIndex:0, explanation:"O(1) performs the same number of operations regardless of how large N becomes." },
+        { id:5, prompt:"A single loop running N times containing another nested loop running N times usually has what time complexity?", options:["O(1)", "O(log N)", "O(N)", "O(N^2)"], correctIndex:3, explanation:"N iterations × N inner iterations results in quadratic O(N^2) growth." }
       ],
       "Full Semester Mock Exam": [
-        { id:1, prompt:"In Object-Oriented Programming, what is Polymorphism?", options:["Data hiding", "Ability of an object or method interface to take multiple forms at runtime/compile-time", "Multiple inheritance only", "Static memory allocation"], correctIndex:1, explanation:"Polymorphism allows objects of different classes to respond to the same method invocation in class-specific ways." },
-        { id:2, prompt:"Which linear data structure is used to convert an Infix expression to Postfix format?", options:["Queue", "Stack", "Tree", "Heap"], correctIndex:1, explanation:"Shunting-yard algorithm uses a Stack to process operator precedence during infix-to-postfix conversion." },
-        { id:3, prompt:"In SQL, what is the output of `SELECT COUNT(*) FROM Students;`?", options:["Total number of columns", "Total number of rows/tuples in Students table", "First record", "Sum of student IDs"], correctIndex:1, explanation:"`COUNT(*)` returns total row count in the table, including rows with NULL values." }
+        { id:1, prompt:"According to effective study research, which habit helps you retain concepts better than just re-reading notes?", options:["Highlighting every line in yellow", "Testing yourself (active recall) on what you studied", "Studying only for 5 minutes once a month", "Copying notes word for word"], correctIndex:1, explanation:"Self-testing forces active retrieval from memory, strengthening recall far more effectively than passive re-reading." },
+        { id:2, prompt:"What is 'interleaving' when practicing for exams?", options:["Doing only one identical type of problem for 6 hours straight", "Mixing different but related topics/problem types during a single study session", "Skipping difficult topics completely", "Listening to loud music while guessing answers"], correctIndex:1, explanation:"Interleaving trains your brain to pick the right strategy for each problem instead of memorizing one repetitive pattern." },
+        { id:3, prompt:"Why is spacing out study sessions across several days better than cramming the night before?", options:["It takes fewer days", "Allowing brief forgetting between sessions strengthens long-term memory consolidation", "Cramming guarantees 100% recall weeks later", "It prevents you from doing practice questions"], correctIndex:1, explanation:"Spaced practice builds durable memory over time, whereas cramming fades quickly after the exam." },
+        { id:4, prompt:"Why does re-reading a textbook chapter repeatedly often create an 'illusion of competence'?", options:["Familiar text feels easy to recognize, even when you cannot recall it without looking", "Textbooks remove memory", "Eyes stop working", "It always guarantees 100% on exams"], correctIndex:0, explanation:"Recognition feels like mastery, whereas active recall tests whether you can actually produce the answer." },
+        { id:5, prompt:"Which exam preparation strategy produces the strongest long-term memory?", options:["Cramming for 10 hours the night before", "Short spaced study sessions using active recall and interleaved practice", "Only watching videos passively without practice", "Studying while ignoring weak topics"], correctIndex:1, explanation:"Spacing, self-testing, and mixing topics reinforce durable understanding for exams." }
       ],
       "OS Revision Practice Set": [
-        { id:1, prompt:"Which CPU scheduling algorithm can lead to starvation of longer processes?", options:["Round Robin", "Shortest Job First (SJF)", "First Come First Served (FCFS)", "FCFS with aging"], correctIndex:1, explanation:"SJF can starve longer processes if shorter processes keep arriving and are consistently prioritized." },
-        { id:2, prompt:"Which of the four necessary conditions for deadlock involves a process holding a resource while waiting for another?", options:["Mutual Exclusion", "Hold and Wait", "No Preemption", "Circular Wait"], correctIndex:1, explanation:"Hold and Wait means a process holds at least one resource while waiting to acquire additional resources held by others." },
-        { id:3, prompt:"What is 'thrashing' in the context of virtual memory?", options:["A CPU overheating issue", "Excessive page swapping that causes system performance to collapse", "A type of disk formatting error", "A network congestion problem"], correctIndex:1, explanation:"Thrashing occurs when the system spends more time swapping pages than executing actual processes, due to insufficient physical memory." }
+        { id:1, prompt:"How does Paging divide memory in an operating system?", options:["Into variable-sized logical sections like functions and arrays", "Into equal, fixed-size blocks called pages (and frames in RAM)", "Only into one single continuous chunk", "Into database tables"], correctIndex:1, explanation:"Paging splits logical memory into fixed-size pages mapped to fixed-size physical frames in RAM." },
+        { id:2, prompt:"How does Segmentation differ from Paging?", options:["Segmentation divides memory into variable-sized logical units (like code, stack, or data segments)", "Segmentation requires all blocks to be 1 byte", "Paging is only for hard drives", "They are identical"], correctIndex:0, explanation:"Segmentation matches a program's logical structure using variable-sized segments rather than uniform fixed pages." },
+        { id:3, prompt:"What is 'thrashing' in virtual memory?", options:["A CPU overheating warning", "Excessive page swapping between RAM and disk that causes system performance to collapse", "Formatting a USB drive", "Closing a browser tab"], correctIndex:1, explanation:"Thrashing occurs when the OS spends more time swapping pages to/from disk than executing actual processes." },
+        { id:4, prompt:"Which hardware/OS table maps logical page numbers to physical RAM frame numbers?", options:["Process Queue", "Page Table", "CSS Sheet", "Router Table"], correctIndex:1, explanation:"The page table translates virtual/logical page addresses into physical memory frames." },
+        { id:5, prompt:"What triggers a 'page fault' in virtual memory?", options:["Pressing Enter on a keyboard", "A program accesses a page that is not currently loaded in physical RAM", "Printing a file", "Saving a bookmark"], correctIndex:1, explanation:"On a page fault, the OS loads the missing page from disk swap into a free RAM frame." }
       ],
       "Networks Revision Practice Set": [
-        { id:1, prompt:"How many layers does the OSI reference model have?", options:["4", "5", "7", "6"], correctIndex:2, explanation:"The OSI model has 7 layers: Physical, Data Link, Network, Transport, Session, Presentation, Application." },
-        { id:2, prompt:"Which protocol is connectionless and does not guarantee reliable delivery of packets?", options:["TCP", "UDP", "FTP", "HTTP"], correctIndex:1, explanation:"UDP (User Datagram Protocol) sends packets without establishing a connection or guaranteeing delivery order/reliability." },
-        { id:3, prompt:"What is the purpose of the TCP three-way handshake?", options:["To encrypt data before transmission", "To establish a reliable connection between client and server before data transfer", "To compress data packets", "To assign IP addresses dynamically"], correctIndex:1, explanation:"The three-way handshake (SYN, SYN-ACK, ACK) synchronizes sequence numbers and establishes a reliable connection before data flows." }
+        { id:1, prompt:"How many layers are in the TCP/IP networking model?", options:["2", "4", "6", "9"], correctIndex:1, explanation:"The TCP/IP model has 4 layers: Application, Transport, Internet, and Network Access (Link)." },
+        { id:2, prompt:"Which transport protocol is connectionless and faster but does not guarantee reliable delivery?", options:["TCP", "UDP", "FTP", "HTTPS"], correctIndex:1, explanation:"UDP sends datagrams without establishing a connection or retransmitting lost packets." },
+        { id:3, prompt:"What is the purpose of the TCP three-way handshake (`SYN`, `SYN-ACK`, `ACK`)?", options:["To encrypt passwords", "To establish a reliable connection between client and server before sending data", "To assign MAC addresses", "To compress images"], correctIndex:1, explanation:"The three-way handshake synchronizes sequence numbers and confirms both sides are ready for reliable communication." },
+        { id:4, prompt:"Which TCP/IP layer is responsible for logical IP addressing and routing packets between networks?", options:["Application layer", "Internet (Network) layer", "Physical link only", "Presentation layer"], correctIndex:1, explanation:"The Internet layer handles IP addresses and routing packets across interconnected networks." },
+        { id:5, prompt:"Which transport protocol would typically be preferred for live video calls or fast online gaming where occasional packet loss is acceptable?", options:["TCP", "UDP", "SMTP", "FTP"], correctIndex:1, explanation:"UDP avoids connection setup and retransmission delays, providing lower latency for real-time media." }
       ]
     }
   };
 
-  // Helper to fetch the 3-question MCQ set for any given course + quiz topic
+  // Helper to fetch the 5-question MCQ set for any given course + quiz topic
   function getQuizQuestions(courseName, quizName) {
     if (QUIZ_QUESTION_BANK[courseName] && QUIZ_QUESTION_BANK[courseName][quizName]) {
       return QUIZ_QUESTION_BANK[courseName][quizName];
@@ -7877,8 +8022,8 @@ body {
       case 'array_sum_avg': requiredAny = ['for','while']; hint = 'Loop through the array adding up a running total, then divide by N for the average.'; break;
       case 'palindrome_check': requiredAny = ['for','while','reverse']; hint = 'Build the reverse of the string (with a loop or a reverse function) and compare it to the original.'; break;
       case 'count_vowels': requiredAny = ['for','while']; hint = 'Loop through each character and check if it is a, e, i, o or u.'; break;
-      case 'factorial_loop': requiredAny = ['for','while']; hint = 'Factorial needs a loop that multiplies numbers from 1 up to N.'; break;
-      case 'fibonacci_loop': requiredAny = ['for','while']; hint = 'Use a loop that builds each Fibonacci number from the previous two.'; break;
+      case 'factorial_loop': requiredAny = ['for','while','factorial(','fact(']; hint = 'Factorial needs a recursive function (with a base case) or a loop that multiplies numbers from 1 up to N.'; break;
+      case 'fibonacci_loop': requiredAny = ['for','while','fibonacci(','fib(']; hint = 'Use recursion (with base cases 0 and 1) or a loop that builds each Fibonacci number from the previous two.'; break;
       case 'prime_check': requiredAny = ['%']; hint = 'Use the modulus operator (%) inside a loop to check for divisors.'; break;
     }
     const hasRequired = requiredAny.some(t => lower.includes(t));
@@ -9580,13 +9725,64 @@ if (typeof emailjs !== 'undefined') {
 // INTERVIEW DATA
 // ================================================================
 
-const interviewQuestions = [
-    { id:1, category:'Technical', categoryClass:'tech', text:'Explain the difference between an abstract class and an interface in Java.', hint:' Think about inheritance, method implementation, and Java 8+ features.', sampleAnswer:'An abstract class can have both abstract and concrete methods, can have constructors, and supports single inheritance. An interface, before Java 8, could only have abstract methods. In Java 8+, interfaces can have default and static methods.' },
-    { id:2, category:'Technical', categoryClass:'tech', text:'How does a HashMap work internally in Java?', hint:' Think about hashing, buckets, collisions, and the Java 8+ improvements.', sampleAnswer:'A HashMap stores key-value pairs in an array of buckets. Each bucket can hold multiple entries. When you put a key, it computes the hash, finds the bucket, and stores the entry. If a collision occurs, it chains the entries.' },
-    { id:3, category:'Behavioral', categoryClass:'behavioral', text:'Tell me about a time when you faced a difficult challenge and how you overcame it.', hint:' Use the STAR method: Situation, Task, Action, Result.', sampleAnswer:'Situation: During my final year project, we had to build a real-time chat application. Task: I was responsible for the backend API. Action: I implemented connection pooling and optimized SQL queries. Result: The system handled 1200 concurrent users.' },
-    { id:4, category:'HR', categoryClass:'hr', text:'What are your greatest strengths and weaknesses?', hint:' Be honest but strategic. For weaknesses, mention how you are improving.', sampleAnswer:'Strength: I have strong problem-solving skills. Weakness: I sometimes struggle with public speaking, but I have been practicing by presenting in seminars.' },
-    { id:5, category:'Technical', categoryClass:'tech', text:'What is the difference between TCP and UDP?', hint:' Think about reliability, speed, and use cases.', sampleAnswer:'TCP is connection-oriented and guarantees reliable delivery. UDP is connectionless, faster, but doesn\'t guarantee delivery. TCP is used for HTTP, FTP. UDP is used for streaming, gaming.' }
-];
+// Dynamic per-attempt interview questions (always fetched fresh from Gemini)
+let interviewQuestions = [];
+
+const RECENT_AI_Q_KEY = 'siet_recent_ai_questions_v1';
+const RECENT_HR_Q_KEY = 'siet_recent_hr_questions_v1';
+
+function loadRecentQuestions(storageKey) {
+    try {
+        const arr = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        return Array.isArray(arr) ? arr.slice(-30) : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveRecentQuestions(storageKey, newQuestions) {
+    try {
+        const existing = loadRecentQuestions(storageKey);
+        const merged = existing.concat(newQuestions.map(q => (typeof q === 'string' ? q : (q.text || q.question || '')).trim()).filter(Boolean));
+        const dedup = [];
+        for (const s of merged) {
+            if (dedup.indexOf(s) === -1) dedup.push(s);
+        }
+        localStorage.setItem(storageKey, JSON.stringify(dedup.slice(-30)));
+    } catch (e) {}
+}
+
+async function fetchGeminiQuestions(type, difficulty, count, storageKey) {
+    const previousQuestions = loadRecentQuestions(storageKey);
+    const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 15000) : null;
+    let res;
+    try {
+        res = await fetch(`${API_BASE}/interview/generate-questions`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller ? controller.signal : undefined,
+            body: JSON.stringify({
+                type: type,
+                difficulty: difficulty || 'intermediate',
+                count: count || 5,
+                previousQuestions: previousQuestions
+            })
+        });
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+    if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || ('Question generator returned ' + res.status));
+    }
+    const payload = await res.json();
+    if (!payload || !payload.success || !payload.data || !Array.isArray(payload.data.questions) || !payload.data.questions.length) {
+        throw new Error('Gemini returned no questions');
+    }
+    saveRecentQuestions(storageKey, payload.data.questions);
+    return payload.data.questions;
+}
 
 // ================================================================
 // STATE
@@ -9721,8 +9917,13 @@ async function startAIInterview() {
     document.getElementById('aiResetBtn').style.display = 'none';
     document.getElementById('aiViolationBanner').classList.remove('show');
     document.getElementById('aiVoiceStatus').className = '';
-    document.getElementById('aiVoiceStatus').textContent = 'Requesting camera & microphone access';
+    document.getElementById('aiVoiceStatus').textContent = 'Generating fresh AI interview questions with Gemini...';
+    const qTextInit = document.getElementById('aiQText');
+    if (qTextInit) qTextInit.textContent = 'Generating fresh questions tailored for this attempt...';
     document.getElementById('aiInterviewContent').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Fetch 5 fresh Gemini-generated questions in parallel with camera/mic permission
+    const questionsPromise = fetchGeminiQuestions('ai', 'intermediate', 5, RECENT_AI_Q_KEY);
 
     try {
         aiState.mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
@@ -9736,6 +9937,16 @@ async function startAIInterview() {
     } catch (err) {
         console.error('Camera/mic permission denied or unavailable:', err);
         document.getElementById('aiVoiceStatus').textContent = ' Camera & microphone access is required for the AI interview. Please allow access and try again.';
+        return;
+    }
+
+    try {
+        interviewQuestions = await questionsPromise;
+    } catch (err) {
+        console.error('Could not generate AI interview questions from Gemini:', err);
+        document.getElementById('aiVoiceStatus').textContent = 'Could not generate fresh questions from Gemini. Check your connection and try again.';
+        if (qTextInit) qTextInit.textContent = 'Failed to load questions from Gemini: ' + (err.message || 'Please retry.');
+        releaseProctorMode();
         return;
     }
 
@@ -10127,6 +10338,18 @@ async function showAIReport() {
     stopListening();
     if (window.speechSynthesis) speechSynthesis.cancel();
     releaseProctorMode();
+    var aiArea = document.getElementById('aiInterviewArea');
+    if (aiArea) aiArea.classList.add('interview-done');
+    var cornerBox = document.getElementById('aiCornerVideo');
+    if (cornerBox) {
+        var vidEl = document.getElementById('aiInterviewVideo');
+        var rowEl = document.querySelector('#aiInterviewArea .proctor-media-row');
+        if (vidEl && rowEl) {
+            vidEl.style.cssText = '';
+            rowEl.insertBefore(vidEl, rowEl.firstChild);
+        }
+        cornerBox.remove();
+    }
 
     const total = interviewQuestions.length;
     const answered = aiState.scores.filter(s => s > 0).length;
@@ -10176,17 +10399,7 @@ async function showAIReport() {
     const feedback = await getAIFeedback();
     const feedbackEl = document.getElementById('aiFeedbackText');
     if (feedbackEl) {
-        feedbackEl.innerHTML = (feedback || 'No feedback available')
-    .replace(/</g, '&lt;')
-    .replace(/ ?WHAT YOU DID WELL/g, '</div><div style="background:#f0fdf4; border-left:5px solid #16a34a; padding:14px 18px; margin:12px 0; border-radius:8px;"><div style="font-weight:800; color:#166534; font-size:15px; margin-bottom:8px;"> WHAT YOU DID WELL</div>')
-    .replace(/ ?TOP 3 PRIORITY IMPROVEMENTS/g, '</div><div style="background:#fef3c7; border-left:5px solid #d97706; padding:14px 18px; margin:16px 0; border-radius:8px;"><div style="font-weight:800; color:#92400e; font-size:15px; margin-bottom:8px;"> TOP 3 PRIORITY IMPROVEMENTS</div>')
-    .replace(/ ?STUDY THIS NEXT/g, '</div><div style="background:#eff6ff; border-left:5px solid #2563eb; padding:14px 18px; margin:16px 0; border-radius:8px;"><div style="font-weight:800; color:#1e40af; font-size:15px; margin-bottom:8px;"> STUDY THIS NEXT</div>')
-    .replace(/ ?DELIVERY TIP/g, '</div><div style="background:#faf5ff; border-left:5px solid #9333ea; padding:14px 18px; margin:16px 0; border-radius:8px;"><div style="font-weight:800; color:#6b21a8; font-size:15px; margin-bottom:8px;"> DELIVERY TIP</div>')
-    .replace(/^1\. /gm, '<div style="display:flex; align-items:flex-start; gap:10px; margin:8px 0;"><span style="flex-shrink:0; background:#00504a; color:white; width:24px; height:24px; border-radius:50%; text-align:center; line-height:24px; font-size:13px; font-weight:bold;">1</span><span>')
-    .replace(/^2\. /gm, '<div style="display:flex; align-items:flex-start; gap:10px; margin:8px 0;"><span style="flex-shrink:0; background:#00504a; color:white; width:24px; height:24px; border-radius:50%; text-align:center; line-height:24px; font-size:13px; font-weight:bold;">2</span><span>')
-    .replace(/^3\. /gm, '<div style="display:flex; align-items:flex-start; gap:10px; margin:8px 0;"><span style="flex-shrink:0; background:#00504a; color:white; width:24px; height:24px; border-radius:50%; text-align:center; line-height:24px; font-size:13px; font-weight:bold;">3</span><span>')
-    .replace(/^- /gm, '<div style="margin:6px 0; padding-left:20px; position:relative;"><span style="position:absolute; left:6px; color:#00504a; font-weight:bold;"></span>')
-    .replace(/\n/g, '<br>');
+        feedbackEl.innerHTML = formatAIFeedbackHtml(feedback);
     }
 
     // 2. SAVE THE GRADE TO MEMORY (For next time)
@@ -10304,33 +10517,141 @@ function showAIPermissionThenStart() {
     };
 }
 
+const TAKEOVER_PANEL_IDS = ['aiInterviewArea', 'hrInterviewArea', 'hrReportArea', 'humanBookingArea', 'historyArea', 'aiCornerVideo'];
+
+function formatAIFeedbackHtml(raw) {
+    const text = String(raw || 'No feedback available').replace(/\r\n/g, '\n').trim();
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const sections = [
+        { key: 'WHAT YOU DID WELL', bg: '#f0fdf4', border: '#16a34a', color: '#166534' },
+        { key: 'TOP 3 PRIORITY IMPROVEMENTS', bg: '#fef3c7', border: '#d97706', color: '#92400e' },
+        { key: 'STUDY THIS NEXT', bg: '#eff6ff', border: '#2563eb', color: '#1e40af' },
+        { key: 'DELIVERY TIP', bg: '#faf5ff', border: '#9333ea', color: '#6b21a8' }
+    ];
+    const headingRe = /^(?:\*\*)?(WHAT YOU DID WELL|TOP 3 PRIORITY IMPROVEMENTS|STUDY THIS NEXT|DELIVERY TIP)(?:\*\*)?:?\s*$/i;
+    const lines = text.split('\n');
+    const buckets = [];
+    let current = null;
+    for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+        const m = line.match(headingRe);
+        if (m) {
+            const meta = sections.find(s => s.key === m[1].toUpperCase());
+            current = { meta, items: [] };
+            buckets.push(current);
+        } else {
+            if (!current) {
+                current = { meta: null, items: [] };
+                buckets.push(current);
+            }
+            current.items.push(line);
+        }
+    }
+    if (!buckets.length) return '<div>' + esc(text) + '</div>';
+    return buckets.map(b => {
+        const bodyHtml = b.items.map(item => {
+            const num = item.match(/^(\d+)\.\s+(.*)$/);
+            if (num) {
+                return '<div style="display:flex;align-items:flex-start;gap:10px;margin:8px 0;">' +
+                    '<span style="flex-shrink:0;background:#00504a;color:#fff;width:24px;height:24px;border-radius:50%;text-align:center;line-height:24px;font-size:13px;font-weight:700;">' + esc(num[1]) + '</span>' +
+                    '<span style="flex:1;line-height:1.55;">' + esc(num[2]) + '</span></div>';
+            }
+            const bul = item.match(/^[-•*]\s+(.*)$/);
+            if (bul) {
+                return '<div style="margin:6px 0;padding-left:18px;position:relative;line-height:1.55;">' +
+                    '<span style="position:absolute;left:4px;color:#00504a;font-weight:700;">•</span>' + esc(bul[1]) + '</div>';
+            }
+            return '<div style="margin:4px 0;line-height:1.55;">' + esc(item) + '</div>';
+        }).join('');
+        if (!b.meta) {
+            return '<div style="margin:8px 0;">' + bodyHtml + '</div>';
+        }
+        return '<div style="background:' + b.meta.bg + ';border-left:5px solid ' + b.meta.border + ';padding:14px 18px;margin:12px 0;border-radius:8px;">' +
+            '<div style="font-weight:800;color:' + b.meta.color + ';font-size:15px;margin-bottom:8px;">' + b.meta.key + '</div>' +
+            bodyHtml + '</div>';
+    }).join('');
+}
+
+function restorePortalFromTakeover() {
+    TAKEOVER_PANEL_IDS.forEach(function(pid) {
+        const el = document.getElementById(pid);
+        if (!el) return;
+        if (pid === 'aiCornerVideo') {
+            var videoEl = document.getElementById('aiInterviewVideo');
+            var homeRow = document.querySelector('#aiInterviewArea .proctor-media-row');
+            if (videoEl && homeRow) {
+                videoEl.style.cssText = '';
+                homeRow.insertBefore(videoEl, homeRow.firstChild);
+            }
+            el.remove();
+            return;
+        }
+        el.style.display = 'none';
+        el.style.background = '';
+        el.style.padding = '';
+    });
+
+    document.querySelectorAll('body > *').forEach(function(el) {
+        if (TAKEOVER_PANEL_IDS.indexOf(el.id) !== -1) {
+            el.style.display = 'none';
+            return;
+        }
+        if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+        if (el.classList && el.classList.contains('modal-overlay')) return;
+        if (el.id === 'infoModal' || el.id === 'newsSummaryModal' || el.id === 'newsToast') return;
+        el.style.display = '';
+    });
+    document.body.style.background = '';
+}
+
 function startAIInterviewInPage() {
+    var area = document.getElementById('aiInterviewArea');
+    if (!area) return;
+
+    // Remove any stale floating camera preview from a previous session
+    var staleCorner = document.getElementById('aiCornerVideo');
+    if (staleCorner) {
+        var existingVid = document.getElementById('aiInterviewVideo');
+        var existingRow = document.querySelector('#aiInterviewArea .proctor-media-row');
+        if (existingVid && existingRow) {
+            existingVid.style.cssText = '';
+            existingRow.insertBefore(existingVid, existingRow.firstChild);
+        }
+        staleCorner.remove();
+    }
+
+    // Explicitly hide all other takeover panels (HR interview, HR report, booking, history)
+    TAKEOVER_PANEL_IDS.forEach(function(pid) {
+        if (pid === 'aiInterviewArea') return;
+        var other = document.getElementById(pid);
+        if (other) other.style.display = 'none';
+    });
+
+    document.body.appendChild(area);
+    area.classList.remove('interview-done');
     document.querySelectorAll('body > *').forEach(function(el) {
         if (el.id === 'aiInterviewArea') return;
         el.style.display = 'none';
     });
 
-    var area = document.getElementById('aiInterviewArea');
-    if (!area) return;
-
-    document.body.appendChild(area);
     area.style.display = 'block';
     area.style.background = '#0b0f14';
     area.style.minHeight = '100vh';
     area.style.padding = '24px';
     area.style.boxSizing = 'border-box';
 
-  var panel = area.querySelector('.panel');
-if (panel) {
-    panel.style.maxWidth = '100%';
-    panel.style.width = '100%';
-    panel.style.margin = '0';
-    panel.style.background = '#fff';
-    panel.style.borderRadius = '0';
-    panel.style.minHeight = '100vh';
-    panel.style.boxSizing = 'border-box';
-    panel.style.padding = '32px 48px';
-}
+    var panel = area.querySelector('.panel');
+    if (panel) {
+        panel.style.maxWidth = '100%';
+        panel.style.width = '100%';
+        panel.style.margin = '0';
+        panel.style.background = '#fff';
+        panel.style.borderRadius = '12px';
+        panel.style.minHeight = 'calc(100vh - 48px)';
+        panel.style.boxSizing = 'border-box';
+        panel.style.padding = '32px 48px';
+    }
     var closeBtn = document.getElementById('aiCloseBtn');
     if (closeBtn) {
         closeBtn.onclick = function() { endAIInterviewManually(); };
@@ -10354,37 +10675,7 @@ if (panel) {
 }
 
 function exitAIInterviewInPage() {
-    // The camera preview was moved out to a floating corner box at body level
-    // while the interview was running. Put the <video> element back in its
-    // original spot before removing that box, so the next interview can still
-    // find #aiInterviewVideo  otherwise the camera corner would stay stuck
-    // on screen forever, and a second attempt would silently show no video.
-    var corner = document.getElementById('aiCornerVideo');
-    if (corner) {
-        var videoEl = document.getElementById('aiInterviewVideo');
-        var homeRow = document.querySelector('#aiInterviewArea .proctor-media-row');
-        if (videoEl && homeRow) {
-            videoEl.style.cssText = '';
-            homeRow.insertBefore(videoEl, homeRow.firstChild);
-        }
-        corner.remove();
-    }
-
-    // Hide the interview area  its children (including the video) hide with it.
-    var area = document.getElementById('aiInterviewArea');
-    if (area) {
-        area.style.display = 'none';
-        area.style.background = '';
-        area.style.padding = '';
-    }
-
-    // Restore every top-level portal element we hid
-    document.querySelectorAll('body > *').forEach(function(el) {
-        if (el.id === 'aiInterviewArea') return;
-        el.style.display = '';
-    });
-
-    document.body.style.background = '';
+    restorePortalFromTakeover();
 
     // Go back to the Mock Interview page
     showView('interview');
@@ -10452,11 +10743,7 @@ function closeFullPagePanel(panelId) {
         panel.style.background = '';
         panel.style.padding = '';
     }
-    document.querySelectorAll('body > *').forEach(function(el) {
-        if (el === panel) return;
-        if (el.classList && el.classList.contains('modal-overlay')) return;
-        el.style.display = '';
-    });
+    restorePortalFromTakeover();
     showView('interview');
 }
 
@@ -10959,19 +11246,8 @@ function viewHistoryReport(index) {
 
             <h3 style="color:#1a2332; font-size:16px; margin:24px 0 12px 0;"> Detailed AI Feedback</h3>
             <div style="font-size:14px; color:#374151; line-height:1.7;">
-                ${(report.aiFeedback || 'No feedback available')
-                    .replace(/</g, '&lt;')
-                    .replace(/ ?WHAT YOU DID WELL/g, '</div><div style="background:#f0fdf4; border-left:5px solid #16a34a; padding:14px 18px; margin:12px 0; border-radius:8px;"><div style="font-weight:800; color:#166534; font-size:15px; margin-bottom:8px;"> WHAT YOU DID WELL</div>')
-                    .replace(/ ?TOP 3 PRIORITY IMPROVEMENTS/g, '</div><div style="background:#fef3c7; border-left:5px solid #d97706; padding:14px 18px; margin:16px 0; border-radius:8px;"><div style="font-weight:800; color:#92400e; font-size:15px; margin-bottom:8px;"> TOP 3 PRIORITY IMPROVEMENTS</div>')
-                    .replace(/ ?STUDY THIS NEXT/g, '</div><div style="background:#eff6ff; border-left:5px solid #2563eb; padding:14px 18px; margin:16px 0; border-radius:8px;"><div style="font-weight:800; color:#1e40af; font-size:15px; margin-bottom:8px;"> STUDY THIS NEXT</div>')
-                    .replace(/ ?DELIVERY TIP/g, '</div><div style="background:#faf5ff; border-left:5px solid #9333ea; padding:14px 18px; margin:16px 0; border-radius:8px;"><div style="font-weight:800; color:#6b21a8; font-size:15px; margin-bottom:8px;"> DELIVERY TIP</div>')
-                    .replace(/^1\. /gm, '<div style="display:flex; align-items:flex-start; gap:10px; margin:8px 0;"><span style="flex-shrink:0; background:#00504a; color:white; width:24px; height:24px; border-radius:50%; text-align:center; line-height:24px; font-size:13px; font-weight:bold;">1</span><span>')
-                    .replace(/^2\. /gm, '<div style="display:flex; align-items:flex-start; gap:10px; margin:8px 0;"><span style="flex-shrink:0; background:#00504a; color:white; width:24px; height:24px; border-radius:50%; text-align:center; line-height:24px; font-size:13px; font-weight:bold;">2</span><span>')
-                    .replace(/^3\. /gm, '<div style="display:flex; align-items:flex-start; gap:10px; margin:8px 0;"><span style="flex-shrink:0; background:#00504a; color:white; width:24px; height:24px; border-radius:50%; text-align:center; line-height:24px; font-size:13px; font-weight:bold;">3</span><span>')
-                    .replace(/^- /gm, '<div style="margin:6px 0; padding-left:20px; position:relative;"><span style="position:absolute; left:6px; color:#00504a; font-weight:bold;">•</span>')
-                    .replace(/\n/g, '<br>')
-                }
-            </div></div>
+                ${formatAIFeedbackHtml(report.aiFeedback)}
+            </div>
         </div>
     `;
     document.body.appendChild(modal);
@@ -11333,7 +11609,7 @@ async function startHRInterviewSession() {
   hrInterviewState.evaluations = [];
   hrInterviewState.isComplete = false;
   hrInterviewState.startTime = Date.now();
-  hrInterviewState.questions = pickHRQuestions(hrInterviewState.difficulty);
+  hrInterviewState.questions = [];
 
   // Update room header badges
   const levelBadge = document.getElementById('hrRoomLevelBadge');
@@ -11361,19 +11637,29 @@ async function startHRInterviewSession() {
     if (modeIndicator) modeIndicator.textContent = 'Live Audio Speech-to-Text with Transcript Review';
   }
 
-  // Open Full Page Panel FIRST so room opens instantly
+  // Open Full Page Panel FIRST so room opens immediately with a loading state
   if (typeof openFullPagePanel === 'function') {
-    openFullPagePanel('hrInterviewArea', renderCurrentHRQuestion);
+    openFullPagePanel('hrInterviewArea', null);
   } else {
     const area = document.getElementById('hrInterviewArea');
     if (area) area.style.display = 'block';
-    renderCurrentHRQuestion();
+  }
+  const hrQEl = document.getElementById('hrQuestionText');
+  if (hrQEl) hrQEl.textContent = 'Generating fresh HR interview questions with Gemini AI...';
+
+  // Start Media Stream in background without blocking question generation
+  initHRMedia().catch(e => console.warn('[HR Interview] Media init notice:', e));
+
+  try {
+    hrInterviewState.questions = await fetchGeminiQuestions('hr', hrInterviewState.difficulty, 5, RECENT_HR_Q_KEY);
+  } catch (err) {
+    console.error('[HR Interview] Gemini question generation failed:', err);
+    if (hrQEl) hrQEl.textContent = 'Could not generate fresh questions from Gemini right now. Please try again.';
+    return;
   }
 
+  renderCurrentHRQuestion();
   startHRTimer();
-
-  // Start Media Stream in background without blocking UI rendering
-  initHRMedia().catch(e => console.warn('[HR Interview] Media init notice:', e));
 }
 
 async function initHRMedia() {
@@ -12674,15 +12960,20 @@ function closeModal(id) {
   function toggleAppMenu(e) {
     if (e && e.stopPropagation) e.stopPropagation();
     var menu = document.getElementById('appMenuDropdown');
+    var btn = document.getElementById('appMenuBtn');
     if (!menu) return;
-    menu.style.display = (menu.style.display === 'none' || !menu.style.display) ? 'block' : 'none';
+    var open = (menu.style.display === 'none' || !menu.style.display);
+    menu.style.display = open ? 'block' : 'none';
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
   function closeAppMenu() {
     var menu = document.getElementById('appMenuDropdown');
+    var btn = document.getElementById('appMenuBtn');
     if (menu) menu.style.display = 'none';
+    if (btn) btn.setAttribute('aria-expanded', 'false');
   }
   document.addEventListener('click', function(e){
-    var wrap = document.querySelector('.app-menu-wrap');
+    var wrap = document.getElementById('globalAppMenuWrap') || document.querySelector('.app-menu-wrap');
     if (wrap && !wrap.contains(e.target)) closeAppMenu();
   });
 

@@ -1,11 +1,14 @@
 import sqlite3
 import threading
+import time
 from datetime import datetime
 from pathlib import Path
 from contextlib import contextmanager
 
 _DB_PATH = Path(__file__).resolve().parent / "data" / "chat.db"
 _LOCK = threading.RLock()
+_THREAD_LOCAL = threading.local()
+_WAL_INITIALIZED = False
 
 
 def _ensure_db_dir():
@@ -13,25 +16,60 @@ def _ensure_db_dir():
 
 
 def _get_connection():
+    """Return a thread-local pooled SQLite connection tuned for high concurrency."""
+    global _WAL_INITIALIZED
+    conn = getattr(_THREAD_LOCAL, "conn", None)
+    conn_path = getattr(_THREAD_LOCAL, "conn_path", None)
+    if conn is not None and conn_path == _DB_PATH:
+        return conn
+    if conn is not None:
+        try:
+            conn.close()
+        except Exception:
+            pass
     _ensure_db_dir()
-    conn = sqlite3.connect(_DB_PATH, timeout=20.0, check_same_thread=False)
-    conn.execute("PRAGMA journal_mode=WAL")
-    conn.execute("PRAGMA busy_timeout=5000")
+    conn = sqlite3.connect(str(_DB_PATH), timeout=30.0, check_same_thread=False)
+    conn.execute("PRAGMA busy_timeout=15000")
+    conn.execute("PRAGMA synchronous=NORMAL")
+    conn.execute("PRAGMA cache_size=-32000")
+    conn.execute("PRAGMA temp_store=MEMORY")
+    if not _WAL_INITIALIZED:
+        with _LOCK:
+            if not _WAL_INITIALIZED:
+                try:
+                    conn.execute("PRAGMA journal_mode=WAL")
+                    _WAL_INITIALIZED = True
+                except sqlite3.OperationalError:
+                    pass
+    _THREAD_LOCAL.conn = conn
+    _THREAD_LOCAL.conn_path = _DB_PATH
     return conn
 
 
 @contextmanager
 def _get_db_cursor():
+    """Yield a cursor on the thread-local connection with commit/rollback and busy retry."""
     conn = _get_connection()
+    cursor = conn.cursor()
     try:
-        cursor = conn.cursor()
         yield cursor
-        conn.commit()
+        for attempt in range(4):
+            try:
+                conn.commit()
+                break
+            except sqlite3.OperationalError as exc:
+                if "locked" in str(exc).lower() and attempt < 3:
+                    time.sleep(0.05 * (attempt + 1))
+                    continue
+                raise
     except Exception:
-        conn.rollback()
+        try:
+            conn.rollback()
+        except Exception:
+            pass
         raise
     finally:
-        conn.close()
+        cursor.close()
 
 
 def initialize_database():
@@ -758,7 +796,14 @@ def create_booking(booking_id, token, mentor_id, mentor_name, mentor_email,
                  slot_date, slot_time, slot_label, duration_minutes,
                  meeting_link, now)
             )
-            return get_booking_by_id(booking_id)
+            return _row_to_booking(cursor.execute(
+                """SELECT id, token, mentor_id, mentor_name, mentor_email,
+                          student_name, student_email, interview_type,
+                          slot_date, slot_time, slot_label, duration_minutes,
+                          meeting_link, status, created_at, responded_at
+                   FROM bookings WHERE id = ?""",
+                (booking_id,)
+            ).fetchone())
 
 
 def get_booking_by_id(booking_id):

@@ -2,6 +2,7 @@ import base64
 import json
 import logging
 import os
+import threading
 import time
 
 from google import genai
@@ -59,6 +60,10 @@ MAX_ATTACHMENTS = 4
 MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024
 _CLIENT = None
 _CLIENT_SETTINGS = None
+_CLIENT_LOCK = threading.Lock()
+_GEMINI_MAX_CONCURRENT = max(1, int(os.getenv("GEMINI_MAX_CONCURRENT") or "25"))
+_GEMINI_SEMAPHORE = threading.BoundedSemaphore(_GEMINI_MAX_CONCURRENT)
+_GEMINI_QUEUE_TIMEOUT_SEC = float(os.getenv("GEMINI_QUEUE_TIMEOUT_SEC") or "12")
 
 class GeminiServiceError(Exception):
     def __init__(self, public_message, log_message=None, status_code=500):
@@ -80,14 +85,16 @@ def _get_client(api_key, timeout_ms):
     global _CLIENT, _CLIENT_SETTINGS
     settings = (api_key, timeout_ms)
     if _CLIENT is None or _CLIENT_SETTINGS != settings:
-        _CLIENT = genai.Client(
-            api_key=api_key,
-            http_options=types.HttpOptions(
-                timeout=timeout_ms,
-                client_args={"http2": False}
-            )
-        )
-        _CLIENT_SETTINGS = settings
+        with _CLIENT_LOCK:
+            if _CLIENT is None or _CLIENT_SETTINGS != settings:
+                _CLIENT = genai.Client(
+                    api_key=api_key,
+                    http_options=types.HttpOptions(
+                        timeout=timeout_ms,
+                        client_args={"http2": False}
+                    )
+                )
+                _CLIENT_SETTINGS = settings
     return _CLIENT
 
 
@@ -540,7 +547,17 @@ def _fallback_interview_grade(transcript, sample_answer, time_score):
 def _candidate_models():
     configured = (os.getenv("GEMINI_MODEL") or "").strip()
     ordered = []
-    for m in [configured, "gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-3.8-flash"]:
+    for m in [
+        configured,
+        "gemini-3.5-flash-lite",
+        "gemini-flash-lite-latest",
+        "gemini-3.1-flash-lite",
+        "gemini-3-flash-preview",
+        "gemini-3.1-flash-lite-preview",
+        "gemini-3.6-flash",
+        "gemini-3.5-flash",
+        "gemini-3.8-flash",
+    ]:
         if m and m not in ordered:
             ordered.append(m)
     return ordered
@@ -587,45 +604,51 @@ def grade_interview_answer(question, category, sample_answer, transcript, time_t
         f"Student's spoken answer (transcribed): {transcript}"
     )
 
-    client = _get_client(api_key, timeout_ms)
-    last_exc = None
-    for model in _candidate_models():
-        try:
-            response = client.models.generate_content(
-                model=model,
-                contents=[types.Content(role="user", parts=[types.Part(text=prompt)])],
-                config=types.GenerateContentConfig(
-                    system_instruction=INTERVIEW_GRADER_SYSTEM_INSTRUCTION,
-                    temperature=0.3,
-                    response_mime_type="application/json",
-                ),
-            )
-            text = (getattr(response, "text", None) or "").strip()
-            parsed = _parse_json_lenient(text)
+    if not _GEMINI_SEMAPHORE.acquire(timeout=_GEMINI_QUEUE_TIMEOUT_SEC):
+        logger.warning("Gemini concurrency limit reached during interview grading; returning fallback.")
+        return fallback
+    try:
+        client = _get_client(api_key, timeout_ms)
+        last_exc = None
+        for model in _candidate_models():
+            try:
+                response = client.models.generate_content(
+                    model=model,
+                    contents=[types.Content(role="user", parts=[types.Part(text=prompt)])],
+                    config=types.GenerateContentConfig(
+                        system_instruction=INTERVIEW_GRADER_SYSTEM_INSTRUCTION,
+                        temperature=0.3,
+                        response_mime_type="application/json",
+                    ),
+                )
+                text = (getattr(response, "text", None) or "").strip()
+                parsed = _parse_json_lenient(text)
 
-            technical = int(max(0, min(100, round(float(parsed.get("technicalScore", fallback["technicalScore"]))))))
-            communication = int(max(0, min(100, round(float(parsed.get("communicationScore", fallback["communicationScore"]))))))
-            overall = round(0.5 * technical + 0.3 * communication + 0.2 * time_score)
-            tags = parsed.get("tags") or fallback["tags"]
+                technical = int(max(0, min(100, round(float(parsed.get("technicalScore", fallback["technicalScore"]))))))
+                communication = int(max(0, min(100, round(float(parsed.get("communicationScore", fallback["communicationScore"]))))))
+                overall = round(0.5 * technical + 0.3 * communication + 0.2 * time_score)
+                tags = parsed.get("tags") or fallback["tags"]
 
-            logger.info("Graded interview answer via Gemini (%s)", model)
-            return {
-                "technicalScore": technical,
-                "communicationScore": communication,
-                "timeScore": time_score,
-                "overallScore": max(10, overall),
-                "title": parsed.get("title") or fallback["title"],
-                "detail": parsed.get("detail") or fallback["detail"],
-                "tags": tags,
-                "source": "gemini",
-                "modelUsed": model,
-            }
-        except Exception as exc:
-            last_exc = exc
-            logger.warning("Interview grading via Gemini model %s failed: %s", model, exc)
+                logger.info("Graded interview answer via Gemini (%s)", model)
+                return {
+                    "technicalScore": technical,
+                    "communicationScore": communication,
+                    "timeScore": time_score,
+                    "overallScore": max(10, overall),
+                    "title": parsed.get("title") or fallback["title"],
+                    "detail": parsed.get("detail") or fallback["detail"],
+                    "tags": tags,
+                    "source": "gemini",
+                    "modelUsed": model,
+                }
+            except Exception as exc:
+                last_exc = exc
+                logger.warning("Interview grading via Gemini model %s failed: %s", model, exc)
 
-    logger.warning("All Gemini models failed for interview grading, using fallback: %s", last_exc)
-    return fallback
+        logger.warning("All Gemini models failed for interview grading, using fallback: %s", last_exc)
+        return fallback
+    finally:
+        _GEMINI_SEMAPHORE.release()
 
 
 def generate_final_interview_feedback(history):
@@ -679,25 +702,374 @@ def generate_final_interview_feedback(history):
     except ValueError:
         timeout_ms = 20000
 
-    client = _get_client(api_key, timeout_ms)
-    last_exc = None
-    for model in _candidate_models():
-        try:
-            response = client.models.generate_content(
-                model=model,
-                contents=[types.Content(role="user", parts=[types.Part(text=prompt)])],
-                config=types.GenerateContentConfig(temperature=0.4),
-            )
-            text = (getattr(response, "text", None) or "").strip()
-            if text:
-                logger.info("Generated final interview feedback via Gemini (%s)", model)
-                return text
-        except Exception as exc:
-            last_exc = exc
-            logger.warning("Final interview feedback via Gemini model %s failed: %s", model, exc)
+    if not _GEMINI_SEMAPHORE.acquire(timeout=_GEMINI_QUEUE_TIMEOUT_SEC):
+        logger.warning("Gemini concurrency limit reached during final feedback.")
+        return "AI-generated feedback is temporarily busy. Please try again in a moment."
+    try:
+        client = _get_client(api_key, timeout_ms)
+        last_exc = None
+        for model in _candidate_models():
+            try:
+                response = client.models.generate_content(
+                    model=model,
+                    contents=[types.Content(role="user", parts=[types.Part(text=prompt)])],
+                    config=types.GenerateContentConfig(temperature=0.4),
+                )
+                text = (getattr(response, "text", None) or "").strip()
+                if text:
+                    logger.info("Generated final interview feedback via Gemini (%s)", model)
+                    return text
+            except Exception as exc:
+                last_exc = exc
+                logger.warning("Final interview feedback via Gemini model %s failed: %s", model, exc)
 
-    logger.warning("All Gemini models failed for final interview feedback: %s", last_exc)
-    return "AI-generated feedback isn't available right now."
+        logger.warning("All Gemini models failed for final interview feedback: %s", last_exc)
+        return "AI-generated feedback isn't available right now."
+    finally:
+        _GEMINI_SEMAPHORE.release()
+
+
+_QBUF_LOCK = threading.RLock()
+_QBUF = {}  # key -> list of {"questions": [...], "source": "gemini", "modelUsed": ...}
+_QPOOL = {}  # key -> list of all Gemini-generated sets (persisted, zero hardcoded questions)
+_QBUF_REFILLING = set()
+_QBUF_TARGET = 6
+_QPOOL_MAX = 40
+_QPOOL_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "gemini_questions_cache.json")
+
+
+def _qbuf_key(interview_type, difficulty, count):
+    itype = (interview_type or "ai").strip().lower()
+    diff = (difficulty or "intermediate").strip().lower()
+    return (itype, diff if itype == "hr" else "default", int(count or 5))
+
+
+def _qpool_str_key(key):
+    return f"{key[0]}|{key[1]}|{key[2]}"
+
+
+def _load_qpool():
+    try:
+        if not os.path.exists(_QPOOL_FILE):
+            return
+        with open(_QPOOL_FILE, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+        if not isinstance(raw, dict):
+            return
+        with _QBUF_LOCK:
+            for sk, entries in raw.items():
+                parts = sk.split("|")
+                if len(parts) != 3 or not isinstance(entries, list):
+                    continue
+                k = (parts[0], parts[1], int(parts[2]))
+                valid = [e for e in entries if isinstance(e, dict) and e.get("questions") and e.get("source") == "gemini"]
+                if valid:
+                    _QPOOL[k] = valid[-_QPOOL_MAX:]
+                    if k not in _QBUF:
+                        _QBUF[k] = list(valid[-_QBUF_TARGET:])
+    except Exception as exc:
+        logger.warning("Could not load Gemini question cache: %s", exc)
+
+
+def _save_qpool():
+    try:
+        os.makedirs(os.path.dirname(_QPOOL_FILE), exist_ok=True)
+        with _QBUF_LOCK:
+            serial = {_qpool_str_key(k): v[-_QPOOL_MAX:] for k, v in _QPOOL.items()}
+        tmp = _QPOOL_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(serial, f, ensure_ascii=False)
+        os.replace(tmp, _QPOOL_FILE)
+    except Exception as exc:
+        logger.warning("Could not save Gemini question cache: %s", exc)
+
+
+def _record_gemini_set(key, res):
+    with _QBUF_LOCK:
+        _QBUF.setdefault(key, []).append(res)
+        pool = _QPOOL.setdefault(key, [])
+        pool.append(res)
+        if len(pool) > _QPOOL_MAX:
+            _QPOOL[key] = pool[-_QPOOL_MAX:]
+    _save_qpool()
+
+
+def _pick_from_pool(key, prev_set):
+    """Pick the freshest Gemini-generated set with minimal overlap against prev_set."""
+    with _QBUF_LOCK:
+        candidates = list(_QBUF.get(key, [])) + list(reversed(_QPOOL.get(key, [])))
+        if not candidates:
+            return None
+        best = None
+        best_overlap = 10**9
+        for entry in candidates:
+            q_texts = {(q.get("text") or q.get("question") or "").strip().lower() for q in entry.get("questions", [])}
+            overlap = len(q_texts & prev_set)
+            if overlap == 0:
+                best = entry
+                break
+            if overlap < best_overlap:
+                best_overlap = overlap
+                best = entry
+        if best is not None:
+            bucket = _QBUF.get(key, [])
+            if best in bucket:
+                bucket.remove(best)
+        return best
+
+
+def _trigger_qbuf_refill(interview_type, difficulty, count, avoid_questions=None):
+    key = _qbuf_key(interview_type, difficulty, count)
+    with _QBUF_LOCK:
+        if len(_QBUF.get(key, [])) >= _QBUF_TARGET or key in _QBUF_REFILLING:
+            return
+        _QBUF_REFILLING.add(key)
+
+    def _worker():
+        failures = 0
+        try:
+            while failures < 2:
+                with _QBUF_LOCK:
+                    cur = _QBUF.setdefault(key, [])
+                    if len(cur) >= _QBUF_TARGET:
+                        break
+                    avoid = list(avoid_questions or [])
+                    for entry in cur + _QPOOL.get(key, [])[-4:]:
+                        for q in entry["questions"]:
+                            avoid.append(q.get("text") or q.get("question") or "")
+                try:
+                    res = _fetch_gemini_questions_live(interview_type, difficulty, count, avoid[-30:], fast_fail=False)
+                    _record_gemini_set(key, res)
+                    failures = 0
+                except Exception as exc:
+                    failures += 1
+                    logger.warning("Background Gemini question refill failed for %s: %s", key, exc)
+                    time.sleep(2.0)
+        finally:
+            with _QBUF_LOCK:
+                _QBUF_REFILLING.discard(key)
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
+def prewarm_interview_questions():
+    """Load cached Gemini sets and pre-warm fresh unique sets in background."""
+    _load_qpool()
+    if not _api_key():
+        return
+    _trigger_qbuf_refill("ai", "intermediate", 5)
+    _trigger_qbuf_refill("hr", "intermediate", 5)
+
+
+def generate_interview_questions(interview_type="ai", difficulty="intermediate", count=5, previous_questions=None):
+    """Return fresh, unique Gemini-generated interview questions immediately.
+
+    Always serves genuine Gemini-generated questions (zero hardcoded questions),
+    preferring a fresh non-overlapping set from the pre-warmed Gemini buffer.
+    """
+    itype = (interview_type or "ai").strip().lower()
+    diff = (difficulty or "intermediate").strip().lower()
+    if diff not in ("basic", "intermediate", "advanced"):
+        diff = "intermediate"
+    try:
+        n = max(1, min(10, int(count or 5)))
+    except (TypeError, ValueError):
+        n = 5
+
+    prev = [str(q).strip() for q in (previous_questions or []) if str(q).strip()][-30:]
+    prev_set = {p.lower() for p in prev}
+    key = _qbuf_key(itype, diff, n)
+
+    # 1. Instant path: serve a fresh, non-overlapping pre-warmed Gemini set
+    chosen = None
+    with _QBUF_LOCK:
+        bucket = _QBUF.get(key, [])
+        for idx, entry in enumerate(bucket):
+            q_texts = {(q.get("text") or q.get("question") or "").strip().lower() for q in entry["questions"]}
+            if not (q_texts & prev_set):
+                chosen = bucket.pop(idx)
+                remaining = len(bucket)
+                break
+    if chosen is not None:
+        logger.info("Served pre-warmed Gemini %s question set (%s); %d left", itype, chosen.get("modelUsed"), remaining)
+        _trigger_qbuf_refill(itype, diff, n, prev)
+        return chosen
+
+    # 2. Live path: fast failover across the top healthy Gemini models (6s per model)
+    try:
+        result = _fetch_gemini_questions_live(itype, diff, n, prev, fast_fail=True)
+        _record_gemini_set(key, result)
+        _trigger_qbuf_refill(itype, diff, n, prev)
+        return result
+    except Exception as exc:
+        logger.warning("Live Gemini question fetch failed (%s); checking persisted Gemini pool", exc)
+        # 3. Resilience path: serve a previously generated genuine Gemini set if network/503 spikes
+        fallback_set = _pick_from_pool(key, prev_set)
+        if fallback_set is not None:
+            _trigger_qbuf_refill(itype, diff, n, prev)
+            return fallback_set
+        raise
+
+
+def _fetch_gemini_questions_live(interview_type="ai", difficulty="intermediate", count=5, previous_questions=None, fast_fail=False):
+    """Call Gemini directly to generate fresh, unique interview questions."""
+    import random
+    import uuid
+
+    api_key = _api_key()
+    if not api_key:
+        raise GeminiServiceError("Gemini API key is not configured.", status_code=503)
+
+    itype = (interview_type or "ai").strip().lower()
+    diff = (difficulty or "intermediate").strip().lower()
+    if diff not in ("basic", "intermediate", "advanced"):
+        diff = "intermediate"
+    try:
+        n = max(1, min(10, int(count or 5)))
+    except (TypeError, ValueError):
+        n = 5
+
+    prev = [str(q).strip() for q in (previous_questions or []) if str(q).strip()][-30:]
+    avoid_block = ""
+    if prev:
+        avoid_lines = "\n".join(f"- {q}" for q in prev)
+        avoid_block = f"\n\nDO NOT repeat or closely paraphrase any of these recently asked questions:\n{avoid_lines}\n"
+
+    nonce = uuid.uuid4().hex[:8]
+
+    if itype == "hr":
+        themes_pool = [
+            "ownership & accountability", "conflict resolution", "learning agility",
+            "leadership without authority", "handling failure", "time management under pressure",
+            "cross-functional teamwork", "ethical judgment", "long-term career vision",
+            "adapting to sudden change", "giving/receiving tough feedback", "prioritization trade-offs",
+            "initiative & innovation", "resilience during setbacks", "communication clarity",
+            "customer/user empathy"
+        ]
+        chosen_themes = random.sample(themes_pool, k=min(len(themes_pool), 6))
+        system_prompt = (
+            "You are a Senior Campus Talent Acquisition Director generating fresh, unique HR/behavioral "
+            "interview questions for Computer Science engineering students. "
+            "Respond with STRICT JSON ONLY — no markdown fences, no extra prose."
+        )
+        user_prompt = (
+            f"Session seed: {nonce}\n"
+            f"Generate EXACTLY {n} brand-new, diverse HR/behavioral interview questions.\n"
+            f"Difficulty level: {diff}\n"
+            f"Focus themes to draw from: {', '.join(chosen_themes)}\n"
+            f"Make every question distinct, realistic for campus placements, and open-ended.\n"
+            f"{avoid_block}\n"
+            'Return STRICT JSON in this exact shape:\n'
+            '{"questions": [{"category": "<short 2-word category>", "question": "<full question>", '
+            '"hint": "<1-sentence answering tip>", '
+            '"competencyFocus": "<1-sentence what recruiter evaluates>", '
+            '"keywords": ["<word1>", "<word2>", "<word3>", "<word4>", "<word5>"]}]}'
+        )
+    else:
+        tech_topics = [
+            "DBMS & Normalization", "SQL Joins & Indexing", "Transactions & ACID",
+            "Java OOP & Interfaces", "Java Collections & HashMap", "Java Multithreading & Concurrency",
+            "Java Streams & Lambdas", "Data Structures (Trees, Heaps, Hashing)",
+            "Algorithms (Sorting, DP, BFS/DFS)", "Operating Systems (Scheduling, Deadlocks, Virtual Memory)",
+            "Computer Networks (TCP/UDP, HTTP, DNS, OSI)", "REST APIs & System Design Basics",
+            "Software Testing & Debugging", "Exception Handling & Memory Management"
+        ]
+        chosen_tech = random.sample(tech_topics, k=5)
+        system_prompt = (
+            "You are an expert technical and campus placement interviewer for Computer Science students. "
+            "Generate fresh, varied, interview-ready questions for every session. "
+            "Respond with STRICT JSON ONLY — no markdown fences, no extra prose."
+        )
+        user_prompt = (
+            f"Session seed: {nonce}\n"
+            f"Generate EXACTLY {n} brand-new mock interview questions for a CS student.\n"
+            f"Mix: 3 Technical (pick diverse topics from: {', '.join(chosen_tech)}), 1 Behavioral, and 1 HR.\n"
+            f"Keep questions clear, speakable out loud, and answerable in 30-90 seconds.\n"
+            f"{avoid_block}\n"
+            'Return STRICT JSON in this exact shape:\n'
+            '{"questions": [{"id": 1, "category": "Technical|Behavioral|HR", '
+            '"categoryClass": "tech|behavioral|hr", '
+            '"text": "<full spoken question>", '
+            '"hint": "<short 1-sentence hint>", '
+            '"sampleAnswer": "<concise 2-3 sentence ideal reference answer>"}]}'
+        )
+
+    # Fast timeout & model cap when a user is waiting live; full chain in background refill
+    timeout_ms = 6000 if fast_fail else 10000
+    models_to_try = _candidate_models()[:3] if fast_fail else _candidate_models()
+
+    if not _GEMINI_SEMAPHORE.acquire(timeout=_GEMINI_QUEUE_TIMEOUT_SEC):
+        raise GeminiServiceError("AI question generator is busy right now. Please try again in a moment.", status_code=503)
+    try:
+        client = _get_client(api_key, timeout_ms)
+        last_exc = None
+        for model in models_to_try:
+            try:
+                response = client.models.generate_content(
+                    model=model,
+                    contents=[types.Content(role="user", parts=[types.Part(text=user_prompt)])],
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_prompt,
+                        temperature=0.95,
+                        response_mime_type="application/json",
+                    ),
+                )
+                text = (getattr(response, "text", None) or "").strip()
+                parsed = _parse_json_lenient(text)
+                raw_qs = parsed.get("questions") if isinstance(parsed, dict) else None
+                if not isinstance(raw_qs, list) or len(raw_qs) < 1:
+                    raise ValueError("Gemini returned empty questions list")
+
+                cleaned = []
+                for idx, q in enumerate(raw_qs[:n], 1):
+                    if not isinstance(q, dict):
+                        continue
+                    if itype == "hr":
+                        qtext = str(q.get("question") or q.get("text") or "").strip()
+                        if not qtext:
+                            continue
+                        kws = q.get("keywords")
+                        if not isinstance(kws, list):
+                            kws = ["example", "team", "result", "learned", "goal"]
+                        cleaned.append({
+                            "category": str(q.get("category") or "Behavioral").strip(),
+                            "question": qtext,
+                            "hint": str(q.get("hint") or "Structure your response clearly using the STAR method.").strip(),
+                            "competencyFocus": str(q.get("competencyFocus") or "Assesses clarity, accountability, and structured reasoning.").strip(),
+                            "keywords": [str(w).strip().lower() for w in kws if str(w).strip()][:10],
+                        })
+                    else:
+                        qtext = str(q.get("text") or q.get("question") or "").strip()
+                        if not qtext:
+                            continue
+                        cat = str(q.get("category") or "Technical").strip()
+                        cat_low = cat.lower()
+                        if "behav" in cat_low:
+                            cat, cat_cls = "Behavioral", "behavioral"
+                        elif "hr" in cat_low:
+                            cat, cat_cls = "HR", "hr"
+                        else:
+                            cat, cat_cls = "Technical", "tech"
+                        cleaned.append({
+                            "id": idx,
+                            "category": cat,
+                            "categoryClass": cat_cls,
+                            "text": qtext,
+                            "hint": str(q.get("hint") or "Think through core concepts and give a clear example.").strip(),
+                            "sampleAnswer": str(q.get("sampleAnswer") or "").strip(),
+                        })
+
+                if len(cleaned) >= min(n, 3):
+                    logger.info("Generated %d fresh %s interview questions via Gemini (%s)", len(cleaned), itype, model)
+                    return {"questions": cleaned, "source": "gemini", "modelUsed": model}
+                raise ValueError(f"Only {len(cleaned)} valid questions parsed")
+            except Exception as exc:
+                last_exc = exc
+                logger.warning("Question generation via Gemini model %s failed: %s", model, exc)
+
+        raise GeminiServiceError(f"Could not generate interview questions via Gemini: {last_exc}", status_code=502)
+    finally:
+        _GEMINI_SEMAPHORE.release()
 
 
 # ================================================================
@@ -807,28 +1179,34 @@ def evaluate_hr_interview_session(difficulty, mode, questions):
         except ValueError:
             timeout_ms = 60000
 
-        client = _get_client(api_key, timeout_ms)
-        for m in candidate_models:
+        if _GEMINI_SEMAPHORE.acquire(timeout=_GEMINI_QUEUE_TIMEOUT_SEC):
             try:
-                logger.info("Attempting HR interview evaluation with Gemini model: %s", m)
-                response = client.models.generate_content(
-                    model=m,
-                    contents=prompt_payload,
-                    config=types.GenerateContentConfig(
-                        system_instruction=HR_EVALUATOR_SYSTEM_PROMPT,
-                        temperature=0.3,
-                        response_mime_type="application/json"
-                    )
-                )
-                text = (getattr(response, "text", None) or "").strip()
-                if text:
-                    parsed = _parse_json_lenient(text)
-                    parsed["source"] = "gemini"
-                    parsed["modelUsed"] = m
-                    logger.info("Successfully evaluated HR session via Gemini (%s)", m)
-                    return parsed
-            except Exception as e:
-                logger.warning("Gemini model %s failed for HR evaluation: %s", m, e)
+                client = _get_client(api_key, timeout_ms)
+                for m in candidate_models:
+                    try:
+                        logger.info("Attempting HR interview evaluation with Gemini model: %s", m)
+                        response = client.models.generate_content(
+                            model=m,
+                            contents=prompt_payload,
+                            config=types.GenerateContentConfig(
+                                system_instruction=HR_EVALUATOR_SYSTEM_PROMPT,
+                                temperature=0.3,
+                                response_mime_type="application/json"
+                            )
+                        )
+                        text = (getattr(response, "text", None) or "").strip()
+                        if text:
+                            parsed = _parse_json_lenient(text)
+                            parsed["source"] = "gemini"
+                            parsed["modelUsed"] = m
+                            logger.info("Successfully evaluated HR session via Gemini (%s)", m)
+                            return parsed
+                    except Exception as e:
+                        logger.warning("Gemini model %s failed for HR evaluation: %s", m, e)
+            finally:
+                _GEMINI_SEMAPHORE.release()
+        else:
+            logger.warning("Gemini concurrency limit reached during HR evaluation.")
 
     logger.warning("All Gemini model attempts failed or API key missing. Generating high-depth offline HR evaluation.")
     return _generate_offline_hr_evaluation(difficulty, mode, formatted_questions)

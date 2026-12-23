@@ -1,5 +1,7 @@
 import io
 import logging
+import threading
+import time
 import urllib.parse
 import urllib.request
 
@@ -9,6 +11,9 @@ from services.news_service import news_service
 
 logger = logging.getLogger(__name__)
 news_bp = Blueprint("news", __name__)
+_REFRESH_LOCK = threading.Lock()
+_LAST_MANUAL_REFRESH = 0.0
+_MANUAL_REFRESH_COOLDOWN_SEC = 30.0
 
 
 def init_news_scheduler():
@@ -32,9 +37,17 @@ def get_tech_news():
 
 @news_bp.route("/news/refresh", methods=["GET", "POST"])
 def force_refresh_news():
-    """Allows manual/admin refresh trigger of technology news."""
+    """Allows manual/admin refresh trigger of technology news (cooldown-protected for concurrency)."""
+    global _LAST_MANUAL_REFRESH
     try:
-        news_service.refresh_news()
+        should_refresh = False
+        now = time.monotonic()
+        with _REFRESH_LOCK:
+            if now - _LAST_MANUAL_REFRESH >= _MANUAL_REFRESH_COOLDOWN_SEC:
+                _LAST_MANUAL_REFRESH = now
+                should_refresh = True
+        if should_refresh:
+            news_service.refresh_news()
         state = news_service.get_news_state()
         return jsonify(state), 200
     except Exception as e:

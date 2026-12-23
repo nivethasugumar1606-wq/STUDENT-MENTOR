@@ -1,5 +1,7 @@
+import gzip
 import logging
 import os
+import threading
 
 from flask import Flask, jsonify, request, send_from_directory, Response
 from flask_cors import CORS
@@ -10,7 +12,7 @@ from routes.revision_library import revision_bp
 from routes.interview import interview_bp
 from routes.news import news_bp
 from routes.bookings import bookings_bp
-from services.gemini_service import is_configured
+from services.gemini_service import is_configured, prewarm_interview_questions
 
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 load_dotenv()
@@ -35,6 +37,30 @@ FRONTEND_DIR = os.getenv(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 )
 
+_HTML_CACHE_LOCK = threading.RLock()
+_HTML_CACHE = {"key": None, "raw": None, "gzip": None}
+
+
+def _load_html_cached(path):
+    st = os.stat(path)
+    key = (path, st.st_mtime_ns, st.st_size)
+    with _HTML_CACHE_LOCK:
+        if _HTML_CACHE["key"] == key and _HTML_CACHE["raw"] is not None:
+            return _HTML_CACHE["raw"], _HTML_CACHE["gzip"]
+        with open(path, 'rb') as f:
+            raw_bytes = f.read()
+        gz_bytes = gzip.compress(raw_bytes, compresslevel=5)
+        _HTML_CACHE["key"] = key
+        _HTML_CACHE["raw"] = raw_bytes
+        _HTML_CACHE["gzip"] = gz_bytes
+        return raw_bytes, gz_bytes
+
+
+@app.route('/favicon.ico')
+def favicon():
+    return Response(status=204)
+
+
 @app.route('/')
 @app.route('/siet_lms.html')
 def serve_html():
@@ -48,9 +74,14 @@ def serve_html():
         for d in candidate_dirs:
             candidate_path = os.path.join(d, 'siet_lms.html')
             if os.path.exists(candidate_path):
-                with open(candidate_path, 'r', encoding='utf-8') as f:
-                    content = f.read()
-                resp = Response(content, mimetype='text/html')
+                raw_bytes, gz_bytes = _load_html_cached(candidate_path)
+                accept_enc = request.headers.get('Accept-Encoding', '')
+                if 'gzip' in accept_enc:
+                    resp = Response(gz_bytes, mimetype='text/html')
+                    resp.headers['Content-Encoding'] = 'gzip'
+                    resp.headers['Vary'] = 'Accept-Encoding'
+                else:
+                    resp = Response(raw_bytes, mimetype='text/html')
                 resp.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
                 resp.headers['Pragma'] = 'no-cache'
                 resp.headers['Expires'] = '0'
@@ -212,6 +243,26 @@ def mentors_endpoint():
 if __name__ == "__main__":
     if not is_configured():
         logger.warning("GEMINI_API_KEY is not set. Add it to backend/.env")
+    else:
+        prewarm_interview_questions()
     port = int(os.getenv("PORT", 5000))
-    logger.info(f"Starting server on http://127.0.0.1:{port}")
-    app.run(host="0.0.0.0", port=port, debug=False, threaded=True)
+    threads = int(os.getenv("SERVER_THREADS", 64))
+    try:
+        from waitress import serve
+        logger.info(
+            "Starting Waitress production server on http://0.0.0.0:%d (threads=%d, connection_limit=1000)",
+            port, threads
+        )
+        serve(
+            app,
+            host="0.0.0.0",
+            port=port,
+            threads=threads,
+            connection_limit=1000,
+            backlog=2048,
+            channel_timeout=60,
+        )
+    except ImportError:
+        logger.warning("waitress not installed; falling back to Flask dev server")
+        logger.info(f"Starting server on http://127.0.0.1:{port}")
+        app.run(host="0.0.0.0", port=port, debug=False, threaded=True)

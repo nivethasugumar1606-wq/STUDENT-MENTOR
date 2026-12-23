@@ -5,11 +5,40 @@ from flask import Blueprint, jsonify, request
 from services.gemini_service import (
     grade_interview_answer,
     generate_final_interview_feedback,
-    evaluate_hr_interview_session
+    evaluate_hr_interview_session,
+    generate_interview_questions,
+    GeminiServiceError,
 )
 logger = logging.getLogger(__name__)
 
 interview_bp = Blueprint("interview", __name__)
+
+
+@interview_bp.post("/interview/generate-questions")
+def generate_questions_route():
+    """Generate fresh, unique interview questions via Gemini for every attempt."""
+    payload = request.get_json(silent=True) or {}
+    interview_type = (payload.get("type") or "ai").strip().lower()
+    difficulty = (payload.get("difficulty") or "intermediate").strip().lower()
+    count = payload.get("count", 5)
+    previous_questions = payload.get("previousQuestions") or []
+    if not isinstance(previous_questions, list):
+        previous_questions = []
+
+    try:
+        result = generate_interview_questions(
+            interview_type=interview_type,
+            difficulty=difficulty,
+            count=count,
+            previous_questions=previous_questions,
+        )
+        return jsonify({"success": True, "data": result}), 200
+    except GeminiServiceError as exc:
+        logger.warning("Gemini question generation error: %s", exc)
+        return jsonify({"success": False, "message": exc.public_message}), exc.status_code
+    except Exception as exc:
+        logger.exception("Unexpected error generating interview questions: %s", exc)
+        return jsonify({"success": False, "message": "Could not generate questions right now."}), 500
 
 
 @interview_bp.post("/interview/hr-evaluate")
